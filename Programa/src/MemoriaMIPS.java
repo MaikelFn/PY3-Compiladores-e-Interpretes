@@ -1,0 +1,364 @@
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Nombre: MemoriaMIPS
+ * Descripcion: Administra las variables locales,
+ * globales y los accesos a memoria en MIPS.
+ */
+public class MemoriaMIPS {
+
+  private final GeneradorMIPS generador;
+
+  private final List<String> nombresLocales = new ArrayList<>();
+  private final List<String> tiposLocales = new ArrayList<>();
+  private final List<Integer> desplazamientosLocales = new ArrayList<>();
+
+  private final List<String> nombresGlobales = new ArrayList<>();
+  private final List<String> tiposGlobales = new ArrayList<>();
+
+  public MemoriaMIPS(GeneradorMIPS generador) {
+    this.generador = generador;
+  }
+
+  void reiniciar() {
+    nombresLocales.clear();
+    tiposLocales.clear();
+    desplazamientosLocales.clear();
+
+    nombresGlobales.clear();
+    tiposGlobales.clear();
+  }
+
+  /**
+   * Nombre: calcularEspacioPila
+   * Descripcion: Registra las variables locales y calcula
+   * el espacio necesario para el marco de pila.
+   * Entradas: Nombre de la funcion y codigo intermedio.
+   * Salidas: Cantidad de bytes necesarios.
+   *
+   * @param nombre Nombre de la funcion.
+   * @param codigoIntermedio Lista de instrucciones.
+   * @return Tamano del marco de pila.
+   */
+  int calcularEspacioPila(
+      String nombre,
+      List<String> codigoIntermedio
+  ) {
+    int espacio = 0;
+    boolean dentroFuncion = false;
+
+    nombresLocales.clear();
+    tiposLocales.clear();
+    desplazamientosLocales.clear();
+
+    for (String instruccion : codigoIntermedio) {
+      instruccion = instruccion.trim();
+
+      if (instruccion.equals("func " + nombre + ":")) {
+        dentroFuncion = true;
+        continue;
+      }
+
+      if (!dentroFuncion) {
+        continue;
+      }
+
+      if (instruccion.startsWith("endfunc ")) {
+        break;
+      }
+
+      if (instruccion.startsWith("data_")) {
+        espacio += registrarVariableLocal(instruccion, espacio);
+      }
+    }
+
+    espacio += 4;
+
+    while (espacio % 8 != 0) {
+      espacio++;
+    }
+
+    return espacio;
+  }
+
+  /**
+   * Nombre: registrarVariableLocal
+   * Descripcion: Registra el nombre, tipo y desplazamiento
+   * de una variable local.
+   * Entradas: Declaracion y desplazamiento de la variable.
+   * Salidas: Cantidad de bytes que ocupa la variable.
+   *
+   * @param instruccion Declaracion del codigo intermedio.
+   * @param desplazamiento Posicion de la variable en la pila.
+   * @return Espacio ocupado por la variable.
+   */
+  private int registrarVariableLocal(String instruccion, int desplazamiento) {
+    String[] partes = instruccion.split("\\s+", 2);
+
+    String tipo = partes[0].substring(5);
+    String nombre = partes[1];
+
+    int espacio = 4;
+
+    if (nombre.contains("[")) {
+      espacio = obtenerDimension(nombre) * 4;
+      nombre = nombre.substring(0, nombre.indexOf("["));
+    }
+
+    nombresLocales.add(nombre);
+    tiposLocales.add(tipo);
+    desplazamientosLocales.add(desplazamiento);
+
+    return espacio;
+  }
+
+  /**
+   * Nombre: esVariableLocal
+   * Descripcion: Verifica si una variable pertenece
+   * a la funcion actual.
+   * Entradas: Nombre de la variable.
+   * Salidas: Resultado de la busqueda.
+   *
+   * @param nombre Nombre de la variable.
+   * @return true si la variable es local, false en caso contrario.
+   */
+  boolean esVariableLocal(String nombre) {
+    return generador.obtenerFuncionActual() != null
+        && nombresLocales.contains(nombre);
+  }
+
+  /**
+   * Nombre: obtenerTipoLocal
+   * Descripcion: Obtiene el tipo de dato de una variable local.
+   * Entradas: Nombre de la variable.
+   * Salidas: Tipo de dato de la variable.
+   *
+   * @param nombre Nombre de la variable.
+   * @return Tipo de dato o null si la variable no existe.
+   */
+  String obtenerTipoLocal(String nombre) {
+    int posicion = nombresLocales.indexOf(nombre);
+
+    if (posicion == -1) {
+      return null;
+    }
+
+    return tiposLocales.get(posicion);
+  }
+
+  /**
+   * Nombre: obtenerDesplazamientoLocal
+   * Descripcion: Obtiene el desplazamiento de una variable
+   * local dentro del marco de pila.
+   * Entradas: Nombre de la variable.
+   * Salidas: Desplazamiento respecto al registro $sp.
+   *
+   * @param nombre Nombre de la variable.
+   * @return Desplazamiento o -1 si la variable no existe.
+   */
+  int obtenerDesplazamientoLocal(String nombre) {
+    int posicion = nombresLocales.indexOf(nombre);
+
+    if (posicion == -1) {
+      return -1;
+    }
+
+    return desplazamientosLocales.get(posicion);
+  }
+
+  /**
+   * Nombre: obtenerDimension
+   * Descripcion: Extrae la dimension de un arreglo.
+   * Entradas: Declaracion del arreglo.
+   * Salidas: Cantidad de elementos del arreglo.
+   *
+   * @param declaracion Declaracion del arreglo.
+   * @return Dimension del arreglo.
+   */
+  private int obtenerDimension(String declaracion) {
+    int inicio = declaracion.indexOf("[");
+    int fin = declaracion.indexOf("]");
+
+    return Integer.parseInt(
+        declaracion.substring(inicio + 1, fin)
+    );
+  }
+
+  /**
+   * Nombre: generarDeclaracionGlobal
+   * Descripcion: Traduce una declaracion global del codigo
+   * intermedio a su correspondiente directiva MIPS.
+   * Salidas: Declaracion agregada a la seccion de datos.
+   *
+   * @param instruccion Declaracion del codigo intermedio.
+   */
+  void generarDeclaracionGlobal(String instruccion) {
+    String[] partes = instruccion.split("\\s+", 2);
+
+    String tipo = partes[0].substring(5);
+    String nombre = partes[1];
+
+    boolean esArreglo = nombre.contains("[");
+
+    if (esArreglo) {
+      generarDeclaracionArregloGlobal(tipo, nombre);
+      nombre = nombre.substring(0, nombre.indexOf("["));
+    }
+
+    nombresGlobales.add(nombre);
+    tiposGlobales.add(tipo);
+
+    if (esArreglo) {
+      return;
+    }
+
+    switch (tipo) {
+      case "int":
+      case "bool":
+      case "string":
+        generador.emitir("    " + nombre + ": .word 0");
+        break;
+
+      case "float":
+        generador.emitir("    " + nombre + ": .float 0.0");
+        break;
+
+      case "char":
+        generador.emitir("    " + nombre + ": .byte 0");
+        break;
+    }
+  }
+
+  /**
+   * Nombre: generarDeclaracionArregloGlobal
+   * Descripcion: Reserva espacio en memoria para un arreglo global.
+   * Entradas: Tipo de dato y nombre del arreglo con su dimension.
+   * Salidas: Declaracion agregada a la seccion de datos.
+   * Restricciones: Solo admite arreglos de tipo int y float
+   * con dimensiones constantes positivas.
+   *
+   * @param tipo Tipo de dato del arreglo.
+   * @param declaracion Nombre y dimension del arreglo.
+   */
+  private void generarDeclaracionArregloGlobal(String tipo, String declaracion) {
+    if (!tipo.equals("int") && !tipo.equals("float")) {
+      return;
+    }
+
+    String nombre = declaracion.substring(
+        0, declaracion.indexOf("[")
+    );
+
+    int espacio = obtenerDimension(declaracion) * 4;
+
+    generador.emitir("    .align 2");
+    generador.emitir("    " + nombre + ": .space " + espacio);
+  }
+
+  /**
+   * Nombre: esVariableGlobal
+   * Descripcion: Verifica si una variable es global.
+   * Entradas: Nombre de la variable.
+   * Salidas: Resultado de la busqueda.
+   *
+   * @param nombre Nombre de la variable.
+   * @return true si la variable es global, false en caso contrario.
+   */
+  boolean esVariableGlobal(String nombre) {
+    return nombresGlobales.contains(nombre);
+  }
+
+  /**
+   * Nombre: obtenerTipoGlobal
+   * Descripcion: Obtiene el tipo de dato de una variable global.
+   * Entradas: Nombre de la variable.
+   * Salidas: Tipo de dato de la variable.
+   *
+   * @param nombre Nombre de la variable.
+   * @return Tipo de dato o null si la variable no existe.
+   */
+  String obtenerTipoGlobal(String nombre) {
+    int posicion = nombresGlobales.indexOf(nombre);
+
+    if (posicion == -1) {
+      return null;
+    }
+
+    return tiposGlobales.get(posicion);
+  }
+
+  /**
+   * Nombre: cargarVariable
+   * Descripcion: Carga el valor de una variable local
+   * o global en un registro MIPS.
+   * Entradas: Nombre de la variable y registro destino.
+   * Salidas: Instruccion de carga en codigo MIPS.
+   *
+   * @param nombre Nombre de la variable.
+   * @param registro Registro destino.
+   */
+  void cargarVariable(String nombre, String registro) {
+    accederVariable(nombre, registro, true);
+  }
+
+  /**
+   * Nombre: almacenarVariable
+   * Descripcion: Almacena el contenido de un registro
+   * MIPS en una variable local o global.
+   * Entradas: Nombre de la variable y registro origen.
+   * Salidas: Instruccion de almacenamiento en codigo MIPS.
+   *
+   * @param nombre Nombre de la variable.
+   * @param registro Registro origen.
+   */
+  void almacenarVariable(String nombre, String registro) {
+    accederVariable(nombre, registro, false);
+  }
+
+  /**
+   * Nombre: accederVariable
+   * Descripcion: Genera una instruccion de carga o
+   * almacenamiento para una variable local o global.
+   * Entradas: Nombre, registro y tipo de acceso.
+   * Salidas: Instruccion de acceso a memoria.
+   *
+   * @param nombre Nombre de la variable.
+   * @param registro Registro MIPS.
+   * @param cargar true para cargar, false para almacenar.
+   */
+  private void accederVariable(String nombre, String registro, boolean cargar) {
+    String tipo;
+    String direccion;
+    String operacion;
+
+    boolean local = esVariableLocal(nombre);
+
+    if (local) {
+      tipo = obtenerTipoLocal(nombre);
+      direccion = obtenerDesplazamientoLocal(nombre) + "($sp)";
+
+    } else if (esVariableGlobal(nombre)) {
+      tipo = obtenerTipoGlobal(nombre);
+      direccion = nombre;
+
+    } else {
+      throw new IllegalArgumentException(
+          "Variable no registrada: " + nombre
+      );
+    }
+
+    if (tipo.equals("float")) {
+      operacion = cargar ? "l.s" : "s.s";
+
+    } else if (tipo.equals("char") && !local) {
+      operacion = cargar ? "lbu" : "sb";
+
+    } else {
+      operacion = cargar ? "lw" : "sw";
+    }
+
+    generador.emitir("    " + operacion + " "
+        + registro + ", " + direccion);
+  }
+}
