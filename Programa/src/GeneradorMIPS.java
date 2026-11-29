@@ -45,6 +45,8 @@ public class GeneradorMIPS {
   private final FuncionesMIPS funciones =
       new FuncionesMIPS(this);
 
+  private boolean inicializandoGlobales = false;
+
   /**
    * Nombre: emitir
    * Descripcion: Agrega una instruccion al codigo MIPS generado.
@@ -127,8 +129,8 @@ public class GeneradorMIPS {
 
   /**
    * Nombre: generarSeccionText
-   * Descripcion: Genera la seccion de instrucciones MIPS
-   * y procesa el inicio y final de las funciones.
+   * Descripcion: Genera la seccion de instrucciones MIPS,
+   * las funciones y la inicializacion global.
    * Salidas: Seccion de instrucciones del codigo MIPS.
    */
   private void generarSeccionText() {
@@ -140,131 +142,175 @@ public class GeneradorMIPS {
       String instruccion = codigoIntermedio.get(i).trim();
 
       if (instruccion.startsWith("func ")) {
+        registros.reiniciar();
+
         funciones.generarInicioFuncion(
             instruccion, codigoIntermedio
         );
 
+        if ("principal".equals(obtenerFuncionActual())) {
+          generarInicializacionGlobal();
+          registros.reiniciar();
+        }
+
       } else if (instruccion.startsWith("endfunc ")) {
         funciones.generarFinFuncion();
 
-      } else if (instruccion.startsWith("temp_")) {
-        registros.registrarTemporal(instruccion);
+      } else if (obtenerFuncionActual() != null) {
+        generarInstruccion(instruccion);
 
-      } else if (obtenerFuncionActual() != null
-          && instruccion.endsWith(":")) {
+        registros.liberarTemporalesSinUso(
+            i, codigoIntermedio
+        );
+      }
+    }
+  }
 
-        controlFlujo.generarEtiqueta(instruccion);
+  /**
+   * Nombre: generarInicializacionGlobal
+   * Descripcion: Traduce las instrucciones de inicializacion
+   * de las variables globales.
+   * Entradas: Codigo intermedio almacenado.
+   * Salidas: Instrucciones MIPS de inicializacion.
+   * Restricciones: Solo procesa instrucciones anteriores
+   * a la primera funcion.
+   */
+  private void generarInicializacionGlobal() {
+    inicializandoGlobales = true;
 
-      } else if (obtenerFuncionActual() != null
-          && instruccion.startsWith("goto ")) {
+    for (int i = 0; i < codigoIntermedio.size(); i++) {
+      String instruccion = codigoIntermedio.get(i).trim();
 
-        controlFlujo.generarSalto(instruccion);
-
-      } else if (obtenerFuncionActual() != null
-          && instruccion.startsWith("if ")) {
-
-        controlFlujo.generarSaltoCondicional(instruccion);
-
-      } else if (obtenerFuncionActual() != null
-          && instruccion.startsWith("write ")) {
-
-        entradaSalida.generarWrite(instruccion);
-
-      } else if (obtenerFuncionActual() != null
-          && instruccion.startsWith("read ")) {
-
-        entradaSalida.generarRead(instruccion);
-
-      } else if (obtenerFuncionActual() != null
-          && instruccion.contains(" = ")) {
-
-        String[] partes = instruccion.split(" = ", 2);
-
-        String destino = partes[0].trim();
-        String origen = partes[1].trim();
-
-        if (registros.esTemporal(destino)
-            && esLiteral(origen)) {
-
-          asignaciones.generarAsignacionLiteral(destino, origen);
-
-        } else if ((memoria.esVariableLocal(destino)
-                || memoria.esVariableGlobal(destino))
-            && registros.esTemporal(origen)) {
-
-          asignaciones.generarAsignacionDesdeTemporal(destino, origen);
-
-        } else if ((memoria.esVariableLocal(destino)
-                || memoria.esVariableGlobal(destino))
-            && (memoria.esVariableLocal(origen)
-                || memoria.esVariableGlobal(origen))) {
-
-          asignaciones.generarAsignacionEntreVariables(destino, origen);
-
-        } else if (registros.esTemporal(destino)
-            && (memoria.esVariableLocal(origen)
-                || memoria.esVariableGlobal(origen))) {
-
-          asignaciones.generarAsignacionDesdeVariable(destino, origen);
-
-        } else if (registros.esTemporal(destino)
-            && (origen.contains(" + ")
-                || origen.contains(" - ")
-                || origen.contains(" * ")
-                || origen.contains(" / ")
-                || origen.contains(" // ")
-                || origen.contains(" mod ")
-                || origen.contains(" pot "))) {
-
-          String[] operandos = origen.split("\\s+", 3);
-
-          aritmetica.generarOperacionAritmetica(
-              destino,
-              operandos[0],
-              operandos[1],
-              operandos[2]
-          );
-
-        } else if (registros.esTemporal(destino)
-            && (origen.contains(" > ")
-                || origen.contains(" < ")
-                || origen.contains(" >= ")
-                || origen.contains(" <= ")
-                || origen.contains(" == ")
-                || origen.contains(" != "))) {
-
-          String[] operandos = origen.split("\\s+", 3);
-
-          relacional.generarOperacionRelacional(
-              destino,
-              operandos[0],
-              operandos[1],
-              operandos[2]
-          );
-
-        } else if (registros.esTemporal(destino)
-            && (origen.contains(" λ ")
-                || origen.contains(" θ "))) {
-
-          String[] operandos = origen.split("\\s+", 3);
-
-          logica.generarOperacionLogica(
-              destino,
-              operandos[0],
-              operandos[1],
-              operandos[2]
-          );
-
-        } else if (registros.esTemporal(destino)
-            && origen.startsWith("Σ ")) {
-
-          String operando = origen.substring(2).trim();
-
-          logica.generarNegacionLogica(destino, operando);
-        }
+      if (instruccion.startsWith("func ")) {
+        break;
       }
 
+      generarInstruccion(instruccion);
+
       registros.liberarTemporalesSinUso(i, codigoIntermedio);
+    }
+
+    inicializandoGlobales = false;
+  }
+
+  /**
+   * Nombre: generarInstruccion
+   * Descripcion: Traduce una instruccion del codigo intermedio a MIPS.
+   * Entradas: Instruccion del codigo intermedio.
+   * Salidas: Instrucciones MIPS correspondientes.
+   *
+   * @param instruccion Instruccion que se desea traducir.
+   */
+  private void generarInstruccion(String instruccion) {
+    if (instruccion.startsWith("temp_")) {
+      registros.registrarTemporal(instruccion);
+
+    } else if (instruccion.endsWith(":")) {
+
+      controlFlujo.generarEtiqueta(instruccion);
+
+    } else if (instruccion.startsWith("goto ")) {
+
+      controlFlujo.generarSalto(instruccion);
+
+    } else if (instruccion.startsWith("if ")) {
+
+      controlFlujo.generarSaltoCondicional(instruccion);
+
+    } else if (instruccion.startsWith("write ")) {
+
+      entradaSalida.generarWrite(instruccion);
+
+    } else if (instruccion.startsWith("read ")) {
+
+      entradaSalida.generarRead(instruccion);
+
+    } else if (instruccion.contains(" = ")) {
+
+      String[] partes = instruccion.split(" = ", 2);
+
+      String destino = partes[0].trim();
+      String origen = partes[1].trim();
+
+      if (registros.esTemporal(destino)
+          && esLiteral(origen)) {
+
+        asignaciones.generarAsignacionLiteral(destino, origen);
+
+      } else if ((memoria.esVariableLocal(destino)
+              || memoria.esVariableGlobal(destino))
+          && registros.esTemporal(origen)) {
+
+        asignaciones.generarAsignacionDesdeTemporal(destino, origen);
+
+      } else if ((memoria.esVariableLocal(destino)
+              || memoria.esVariableGlobal(destino))
+          && (memoria.esVariableLocal(origen)
+              || memoria.esVariableGlobal(origen))) {
+
+        asignaciones.generarAsignacionEntreVariables(destino, origen);
+
+      } else if (registros.esTemporal(destino)
+          && (memoria.esVariableLocal(origen)
+              || memoria.esVariableGlobal(origen))) {
+
+        asignaciones.generarAsignacionDesdeVariable(destino, origen);
+
+      } else if (registros.esTemporal(destino)
+          && (origen.contains(" + ")
+              || origen.contains(" - ")
+              || origen.contains(" * ")
+              || origen.contains(" / ")
+              || origen.contains(" // ")
+              || origen.contains(" mod ")
+              || origen.contains(" pot "))) {
+
+        String[] operandos = origen.split("\\s+", 3);
+
+        aritmetica.generarOperacionAritmetica(
+            destino,
+            operandos[0],
+            operandos[1],
+            operandos[2]
+        );
+
+      } else if (registros.esTemporal(destino)
+          && (origen.contains(" > ")
+              || origen.contains(" < ")
+              || origen.contains(" >= ")
+              || origen.contains(" <= ")
+              || origen.contains(" == ")
+              || origen.contains(" != "))) {
+
+        String[] operandos = origen.split("\\s+", 3);
+
+        relacional.generarOperacionRelacional(
+            destino,
+            operandos[0],
+            operandos[1],
+            operandos[2]
+        );
+
+      } else if (registros.esTemporal(destino)
+          && (origen.contains(" λ ")
+              || origen.contains(" θ "))) {
+
+        String[] operandos = origen.split("\\s+", 3);
+
+        logica.generarOperacionLogica(
+            destino,
+            operandos[0],
+            operandos[1],
+            operandos[2]
+        );
+
+      } else if (registros.esTemporal(destino)
+          && origen.startsWith("Σ ")) {
+
+        String operando = origen.substring(2).trim();
+
+        logica.generarNegacionLogica(destino, operando);
+      }
     }
   }
 
@@ -419,6 +465,10 @@ public class GeneradorMIPS {
    * @return Nombre de la funcion o null si no hay funcion activa.
    */
   String obtenerFuncionActual() {
+    if (inicializandoGlobales) {
+      return null;
+    }
+
     return funciones.obtenerFuncionActual();
   }
 
