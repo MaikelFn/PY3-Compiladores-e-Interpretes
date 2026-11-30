@@ -23,6 +23,11 @@ public class Main {
      */
     public static void main(String[] args) {
 
+        if (SelectorArchivos.usarCodigoIntermedioExterno(args)) {
+            generarDesdeCodigoIntermedioExterno(args);
+            return;
+        }
+
         String rutaEntrada = SelectorArchivos.elegirFuente(args);
         String rutaCodigoMIPS = SelectorArchivos.elegirDestino(rutaEntrada, args);
         String rutaTokens = "salida/tokens.txt";
@@ -60,6 +65,79 @@ public class Main {
             if (huboErroresSintacticos) {
                 System.out.println("Ver errores sintacticos en: " + rutaErroresSintacticos);
             }
+        }
+    }
+
+
+    /* ==========================================
+       MIPS DESDE CODIGO INTERMEDIO EXTERNO
+       ========================================== */
+
+    /**
+     * Nombre: generarDesdeCodigoIntermedioExterno
+     * Descripcion: Genera el archivo MIPS directamente desde un archivo de
+     * codigo intermedio externo, sin ejecutar el analisis del fuente.
+     * Valida la estructura del archivo antes de traducir.
+     * Entradas: Argumentos: --ci <codigo_intermedio> [destino.asm].
+     * Salidas: Archivo .asm; no modifica los archivos de la carpeta salida
+     * generados por el compilador.
+     *
+     * @param args Argumentos recibidos al ejecutar el programa.
+     */
+    private static void generarDesdeCodigoIntermedioExterno(String[] args) {
+
+        String rutaCodigoIntermedio =
+            SelectorArchivos.elegirCodigoIntermedio(args);
+
+        String[] argumentosDestino = args.length >= 3
+            ? new String[] { rutaCodigoIntermedio, args[2] }
+            : new String[] { rutaCodigoIntermedio };
+
+        String rutaCodigoMIPS = SelectorArchivos.elegirDestino(
+            rutaCodigoIntermedio,
+            argumentosDestino
+        );
+
+        try {
+            java.util.List<String> errores =
+                ValidadorCodigoIntermedio.validar(rutaCodigoIntermedio);
+
+            if (!errores.isEmpty()) {
+                System.out.println(
+                    "El codigo intermedio no es valido:"
+                );
+
+                for (String error : errores) {
+                    System.out.println("  - " + error);
+                }
+
+                return;
+            }
+
+            GeneradorMIPS generadorMIPS = new GeneradorMIPS();
+
+            generadorMIPS.leerCodigoIntermedio(rutaCodigoIntermedio);
+            generadorMIPS.generar();
+            generadorMIPS.guardar(rutaCodigoMIPS);
+
+            System.out.println(
+                "Codigo MIPS generado desde codigo intermedio externo: "
+                + rutaCodigoMIPS
+            );
+
+        } catch (IOException excepcion) {
+
+            System.out.println(
+                "Error al leer o escribir archivos: "
+                + excepcion.getMessage()
+            );
+
+        } catch (RuntimeException excepcion) {
+
+            System.out.println(
+                "No se pudo generar MIPS desde el codigo intermedio: "
+                + excepcion.getMessage()
+            );
         }
     }
 

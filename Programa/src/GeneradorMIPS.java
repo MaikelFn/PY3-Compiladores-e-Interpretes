@@ -79,6 +79,13 @@ public class GeneradorMIPS {
             StandardCharsets.UTF_8
         )
     );
+
+    if (!codigoIntermedio.isEmpty()) {
+      codigoIntermedio.set(
+          0,
+          codigoIntermedio.get(0).replace("\uFEFF", "").trim()
+      );
+    }
   }
 
   /**
