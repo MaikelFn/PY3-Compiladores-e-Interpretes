@@ -13,9 +13,11 @@ public class MemoriaMIPS {
   private final List<String> nombresLocales = new ArrayList<>();
   private final List<String> tiposLocales = new ArrayList<>();
   private final List<Integer> desplazamientosLocales = new ArrayList<>();
+  private final List<Integer> dimensionesLocales = new ArrayList<>();
 
   private final List<String> nombresGlobales = new ArrayList<>();
   private final List<String> tiposGlobales = new ArrayList<>();
+  private final List<Integer> dimensionesGlobales = new ArrayList<>();
 
   public MemoriaMIPS(GeneradorMIPS generador) {
     this.generador = generador;
@@ -25,9 +27,11 @@ public class MemoriaMIPS {
     nombresLocales.clear();
     tiposLocales.clear();
     desplazamientosLocales.clear();
+    dimensionesLocales.clear();
 
     nombresGlobales.clear();
     tiposGlobales.clear();
+    dimensionesGlobales.clear();
   }
 
   /**
@@ -104,15 +108,18 @@ public class MemoriaMIPS {
     String nombre = componentes[1];
 
     int espacio = 4;
+    Integer dimension = null;
 
     if (nombre.contains("[")) {
-      espacio = obtenerDimension(nombre) * 4;
+      dimension = obtenerDimension(nombre);
+      espacio = dimension * 4;
       nombre = nombre.substring(0, nombre.indexOf("["));
     }
 
     nombresLocales.add(nombre);
     tiposLocales.add(tipo);
     desplazamientosLocales.add(desplazamiento);
+    dimensionesLocales.add(dimension);
 
     return espacio;
   }
@@ -149,6 +156,34 @@ public class MemoriaMIPS {
     }
 
     return tiposLocales.get(posicion);
+  }
+
+  int obtenerDimensionArreglo(String nombre) {
+    if (esVariableLocal(nombre)) {
+      int posicion = nombresLocales.indexOf(nombre);
+      Integer dimension = dimensionesLocales.get(posicion);
+
+      if (dimension == null) {
+        throw new IllegalStateException(
+            "La variable no es un arreglo: " + nombre
+        );
+      }
+
+      return dimension;
+    }
+
+    int posicion = nombresGlobales.indexOf(nombre);
+    if (posicion != -1) {
+      Integer dimension = dimensionesGlobales.get(posicion);
+
+      if (dimension != null) {
+        return dimension;
+      }
+    }
+
+    throw new IllegalStateException(
+        "No se encontro el tamano del arreglo: " + nombre
+    );
   }
 
   /**
@@ -204,14 +239,17 @@ public class MemoriaMIPS {
     String nombre = componentes[1];
 
     boolean esArreglo = nombre.contains("[");
+    Integer dimension = null;
 
     if (esArreglo) {
+      dimension = obtenerDimension(nombre);
       generarDeclaracionArregloGlobal(tipo, nombre);
       nombre = nombre.substring(0, nombre.indexOf("["));
     }
 
     nombresGlobales.add(nombre);
     tiposGlobales.add(tipo);
+    dimensionesGlobales.add(dimension);
 
     if (esArreglo) {
       return;

@@ -101,6 +101,7 @@ public class GeneradorMIPS {
     registros.reiniciar();
     aritmetica.reiniciar();
     relacional.reiniciar();
+    arreglos.reiniciar();
     entradaSalida.reiniciar();
     funciones.reiniciar();
 
@@ -109,6 +110,7 @@ public class GeneradorMIPS {
 
     aritmetica.generarSubrutinas();
     relacional.generarSubrutinas();
+    arreglos.generarManejadorErrorIndice();
   }
 
   /**
@@ -486,6 +488,10 @@ public class GeneradorMIPS {
       String nombre, String registro
   ) {
     memoria.cargarDireccionVariable(nombre, registro);
+  }
+
+  int obtenerDimensionArreglo(String nombre) {
+    return memoria.obtenerDimensionArreglo(nombre);
   }
 
   /**

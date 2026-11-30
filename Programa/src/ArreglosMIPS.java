@@ -5,9 +5,14 @@
 public class ArreglosMIPS {
 
   private final GeneradorMIPS generador;
+  private boolean requiereManejadorErrorIndice;
 
   public ArreglosMIPS(GeneradorMIPS generador) {
     this.generador = generador;
+  }
+
+  void reiniciar() {
+    requiereManejadorErrorIndice = false;
   }
 
   /**
@@ -45,11 +50,23 @@ public class ArreglosMIPS {
   private void generarDireccionElemento(String acceso) {
     String nombre = obtenerNombreArreglo(acceso);
     String indice = obtenerIndice(acceso);
+    int dimension = generador.obtenerDimensionArreglo(nombre);
 
     String registroIndice =
         generador.obtenerRegistroOperando(
             indice, "$t8", "$f20"
         );
+
+    generador.emitir(
+        "    bltz " + registroIndice + ", __error_indice_arreglo"
+    );
+    generador.emitir("    nop");
+    generador.emitir("    li $t9, " + dimension);
+    generador.emitir(
+        "    bge " + registroIndice
+        + ", $t9, __error_indice_arreglo"
+    );
+    generador.emitir("    nop");
 
     generador.emitir(
         "    sll $t9, " + registroIndice + ", 2"
@@ -60,6 +77,19 @@ public class ArreglosMIPS {
     generador.emitir(
         "    addu $t9, $t8, $t9"
     );
+
+    requiereManejadorErrorIndice = true;
+  }
+
+  void generarManejadorErrorIndice() {
+    if (!requiereManejadorErrorIndice) {
+      return;
+    }
+
+    generador.emitir("");
+    generador.emitir("__error_indice_arreglo:");
+    generador.emitir("    li $v0, 10");
+    generador.emitir("    syscall");
   }
 
   /**
