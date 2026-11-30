@@ -168,11 +168,11 @@ public class Main {
             );
 
 
-        } catch (Exception e) {
+        } catch (Exception excepcion) {
 
             System.out.println(
                 "Error durante el analisis lexico: "
-                + e.getMessage()
+                + excepcion.getMessage()
             );
         }
 
@@ -220,14 +220,14 @@ public class Main {
             parser = new Parser(lexer);
             parser.parse();
 
-        } catch (Exception e) {
+        } catch (Exception excepcion) {
 
             analisisInterrumpido = true;
 
             System.out.println();
             System.out.println(
                 "El analisis sintactico se interrumpio: "
-                + e.getMessage()
+                + excepcion.getMessage()
             );
         }
 
@@ -256,10 +256,10 @@ public class Main {
                 }
             }
 
-        } catch (IOException e) {
+        } catch (IOException excepcion) {
             System.out.println(
                 "Error al escribir errores sintacticos: "
-                + e.getMessage()
+                + excepcion.getMessage()
             );
         }
 
@@ -278,10 +278,10 @@ public class Main {
                 }
             }
 
-        } catch (IOException e) {
+        } catch (IOException excepcion) {
             System.out.println(
                 "Error al escribir errores semanticos: "
-                + e.getMessage()
+                + excepcion.getMessage()
             );
         }
 
@@ -324,10 +324,10 @@ public class Main {
                     + rutaCodigoMIPS
                 );
 
-            } catch (IOException e) {
+            } catch (IOException excepcion) {
                 System.out.println(
                     "Error al generar archivos de salida: "
-                    + e.getMessage()
+                    + excepcion.getMessage()
                 );
             }
         }
@@ -421,11 +421,11 @@ public class Main {
                 + rutaSalida
             );
 
-        } catch (IOException e) {
+        } catch (IOException excepcion) {
 
             System.out.println(
                 "Error al guardar la tabla de simbolos: "
-                + e.getMessage()
+                + excepcion.getMessage()
             );
         }
     }

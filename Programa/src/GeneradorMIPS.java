@@ -141,8 +141,8 @@ public class GeneradorMIPS {
     codigoMIPS.add(".text");
     codigoMIPS.add(".globl main");
 
-    for (int i = 0; i < codigoIntermedio.size(); i++) {
-      String instruccion = codigoIntermedio.get(i).trim();
+    for (int indice = 0; indice < codigoIntermedio.size(); indice++) {
+      String instruccion = codigoIntermedio.get(indice).trim();
 
       if (instruccion.startsWith("func ")) {
         registros.reiniciar();
@@ -166,7 +166,7 @@ public class GeneradorMIPS {
             && !instruccion.startsWith("temp_")) {
 
           registros.liberarTemporalesSinUso(
-              i, codigoIntermedio
+              indice, codigoIntermedio
           );
         }
       }
@@ -185,8 +185,8 @@ public class GeneradorMIPS {
   private void generarInicializacionGlobal() {
     inicializandoGlobales = true;
 
-    for (int i = 0; i < codigoIntermedio.size(); i++) {
-      String instruccion = codigoIntermedio.get(i).trim();
+    for (int indice = 0; indice < codigoIntermedio.size(); indice++) {
+      String instruccion = codigoIntermedio.get(indice).trim();
 
       if (instruccion.startsWith("func ")) {
         break;
@@ -197,7 +197,9 @@ public class GeneradorMIPS {
       if (!instruccion.startsWith("param ")
           && !instruccion.startsWith("temp_")) {
 
-        registros.liberarTemporalesSinUso(i, codigoIntermedio);
+        registros.liberarTemporalesSinUso(
+            indice, codigoIntermedio
+        );
       }
     }
 
@@ -248,10 +250,10 @@ public class GeneradorMIPS {
 
     } else if (instruccion.contains(" = ")) {
 
-      String[] partes = instruccion.split(" = ", 2);
+      String[] componentes = instruccion.split(" = ", 2);
 
-      String destino = partes[0].trim();
-      String origen = partes[1].trim();
+      String destino = componentes[0].trim();
+      String origen = componentes[1].trim();
 
       if (registros.esTemporal(destino)
           && origen.startsWith("call ")) {
@@ -453,6 +455,17 @@ public class GeneradorMIPS {
         registroEntero,
         registroFloat
     );
+  }
+
+  /**
+   * Nombre: obtenerRegistrosOcupados
+   * Descripcion: Consulta los registros actualmente
+   * ocupados en el administrador de registros.
+   *
+   * @return Lista de registros ocupados.
+   */
+  List<String> obtenerRegistrosOcupados() {
+    return registros.obtenerRegistrosOcupados();
   }
 
   /**

@@ -96,12 +96,12 @@ public class MemoriaMIPS {
    * @return Espacio ocupado por la variable.
    */
   private int registrarVariableLocal(String instruccion, int desplazamiento) {
-    String[] partes = instruccion.split("\\s+", 2);
+    String[] componentes = instruccion.split("\\s+", 2);
 
-    String tipo = partes[0].substring(
-        partes[0].indexOf("_") + 1
+    String tipo = componentes[0].substring(
+        componentes[0].indexOf("_") + 1
     );
-    String nombre = partes[1];
+    String nombre = componentes[1];
 
     int espacio = 4;
 
@@ -181,11 +181,11 @@ public class MemoriaMIPS {
    * @return Dimension del arreglo.
    */
   private int obtenerDimension(String declaracion) {
-    int inicio = declaracion.indexOf("[");
-    int fin = declaracion.indexOf("]");
+    int posicionInicio = declaracion.indexOf("[");
+    int posicionFin = declaracion.indexOf("]");
 
     return Integer.parseInt(
-        declaracion.substring(inicio + 1, fin)
+        declaracion.substring(posicionInicio + 1, posicionFin)
     );
   }
 
@@ -198,10 +198,10 @@ public class MemoriaMIPS {
    * @param instruccion Declaracion del codigo intermedio.
    */
   void generarDeclaracionGlobal(String instruccion) {
-    String[] partes = instruccion.split("\\s+", 2);
+    String[] componentes = instruccion.split("\\s+", 2);
 
-    String tipo = partes[0].substring(5);
-    String nombre = partes[1];
+    String tipo = componentes[0].substring(5);
+    String nombre = componentes[1];
 
     boolean esArreglo = nombre.contains("[");
 

@@ -77,10 +77,10 @@ public class FuncionesMIPS {
    * Restricciones: Cada argumento ocupa 4 bytes.
    */
   void generarParametroFormal(String instruccion) {
-    String[] partes = instruccion.split("\\s+");
+    String[] componentes = instruccion.split("\\s+");
 
-    String tipo = partes[0].substring(6);
-    String nombre = partes[1];
+    String tipo = componentes[0].substring(6);
+    String nombre = componentes[1];
 
     int desplazamiento =
         espacioPila + contadorParametros * 4;
@@ -162,8 +162,8 @@ public class FuncionesMIPS {
       );
     }
 
-    for (int i = 0; i < parametrosReales.size(); i++) {
-      String operando = parametrosReales.get(i);
+    for (int indice = 0; indice < parametrosReales.size(); indice++) {
+      String operando = parametrosReales.get(indice);
 
       String tipo = generador.obtenerTipoOperando(
           operando
@@ -173,7 +173,7 @@ public class FuncionesMIPS {
           operando, "$t8", "$f20"
       );
 
-      int desplazamiento = i * 4;
+      int desplazamiento = indice * 4;
 
       if ("float".equals(tipo)) {
         generador.emitir(
@@ -194,17 +194,97 @@ public class FuncionesMIPS {
   }
 
   /**
+   * Nombre: guardarRegistros
+   * Descripcion: Guarda los valores de los registros
+   * ocupados en la pila antes de una llamada.
+   * Entradas: Lista de registros ocupados.
+   * Salidas: Cantidad de bytes reservados.
+   *
+   * @param registros Registros que deben preservarse.
+   * @return Espacio reservado en la pila.
+   */
+  private int guardarRegistros(List<String> registros) {
+    int espacio = registros.size() * 4;
+
+    while (espacio % 8 != 0) {
+      espacio++;
+    }
+
+    if (espacio > 0) {
+      generador.emitir(
+          "    addiu $sp, $sp, -" + espacio
+      );
+    }
+
+    for (int indice = 0; indice < registros.size(); indice++) {
+      String registro = registros.get(indice);
+      int desplazamiento = indice * 4;
+
+      if (registro.startsWith("$f")) {
+        generador.emitir(
+            "    s.s " + registro + ", "
+            + desplazamiento + "($sp)"
+        );
+      } else {
+        generador.emitir(
+            "    sw " + registro + ", "
+            + desplazamiento + "($sp)"
+        );
+      }
+    }
+
+    return espacio;
+  }
+
+  /**
+   * Nombre: restaurarRegistros
+   * Descripcion: Recupera los valores de los registros
+   * guardados antes de una llamada.
+   * Entradas: Registros guardados y espacio reservado.
+   * Salidas: Registros restaurados y memoria liberada.
+   *
+   * @param registros Registros que deben recuperarse.
+   * @param espacio Cantidad de bytes reservados.
+   */
+  private void restaurarRegistros(
+      List<String> registros, int espacio
+  ) {
+    for (int indice = 0; indice < registros.size(); indice++) {
+      String registro = registros.get(indice);
+      int desplazamiento = indice * 4;
+
+      if (registro.startsWith("$f")) {
+        generador.emitir(
+            "    l.s " + registro + ", "
+            + desplazamiento + "($sp)"
+        );
+      } else {
+        generador.emitir(
+            "    lw " + registro + ", "
+            + desplazamiento + "($sp)"
+        );
+      }
+    }
+
+    if (espacio > 0) {
+      generador.emitir(
+          "    addiu $sp, $sp, " + espacio
+      );
+    }
+  }
+
+  /**
    * Nombre: generarLlamadaFuncion
-   * Descripcion: Envia los argumentos, realiza la llamada
-   * y almacena el valor retornado en un temporal.
+   * Descripcion: Preserva los registros, envia los
+   * argumentos, realiza la llamada y recupera el retorno.
    * Entradas: Temporal destino y expresion call.
    * Salidas: Instrucciones MIPS de llamada a funcion.
    */
   void generarLlamadaFuncion(String destino, String origen) {
-    String[] partes = origen.substring(5).split(",");
+    String[] componentes = origen.substring(5).split(",");
 
-    String nombre = partes[0].trim();
-    int cantidad = Integer.parseInt(partes[1].trim());
+    String nombre = componentes[0].trim();
+    int cantidad = Integer.parseInt(componentes[1].trim());
 
     if (cantidad != parametrosReales.size()) {
       throw new IllegalStateException(
@@ -212,16 +292,26 @@ public class FuncionesMIPS {
       );
     }
 
-    int espacio = generarEnvioParametros();
+    List<String> registrosGuardados =
+        generador.obtenerRegistrosOcupados();
+
+    int espacioRegistros =
+        guardarRegistros(registrosGuardados);
+
+    int espacioParametros = generarEnvioParametros();
 
     generador.emitir("    jal " + nombre);
     generador.emitir("    nop");
 
-    if (espacio > 0) {
+    if (espacioParametros > 0) {
       generador.emitir(
-          "    addiu $sp, $sp, " + espacio
+          "    addiu $sp, $sp, " + espacioParametros
       );
     }
+
+    restaurarRegistros(
+        registrosGuardados, espacioRegistros
+    );
 
     String tipo = generador.obtenerTipoOperando(destino);
 

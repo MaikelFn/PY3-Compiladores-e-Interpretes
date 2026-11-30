@@ -58,9 +58,9 @@ public class RelacionalMIPS {
 
     if (tipo.equals("float")) {
       if (operador.equals(">") || operador.equals(">=")) {
-        String auxiliar = registro1;
+        String registroAuxiliar = registro1;
         registro1 = registro2;
-        registro2 = auxiliar;
+        registro2 = registroAuxiliar;
       }
 
       generarComparacionFloat(
@@ -90,9 +90,9 @@ public class RelacionalMIPS {
         case ">=":
         case "<=":
           if (operador.equals(">") || operador.equals("<=")) {
-            String auxiliar = registro1;
+            String registroAuxiliar = registro1;
             registro1 = registro2;
-            registro2 = auxiliar;
+            registro2 = registroAuxiliar;
           }
 
           generador.emitir("    slt " + registroDestino

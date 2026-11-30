@@ -17,9 +17,9 @@ public class ArreglosMIPS {
    * Salidas: Nombre del arreglo.
    */
   private String obtenerNombreArreglo(String acceso) {
-    int inicio = acceso.indexOf("[");
+    int posicionInicio = acceso.indexOf("[");
 
-    return acceso.substring(0, inicio).trim();
+    return acceso.substring(0, posicionInicio).trim();
   }
 
   /**
@@ -29,10 +29,10 @@ public class ArreglosMIPS {
    * Salidas: Indice del arreglo.
    */
   private String obtenerIndice(String acceso) {
-    int inicio = acceso.indexOf("[");
-    int fin = acceso.indexOf("]");
+    int posicionInicio = acceso.indexOf("[");
+    int posicionFin = acceso.indexOf("]");
 
-    return acceso.substring(inicio + 1, fin).trim();
+    return acceso.substring(posicionInicio + 1, posicionFin).trim();
   }
 
   /**

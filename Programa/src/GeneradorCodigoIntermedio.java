@@ -17,16 +17,16 @@ import java.util.List;
 public class GeneradorCodigoIntermedio {
 
   private static class ContextoIf {
-    private final String base;
+    private final String prefijo;
     private final String etiquetaFin;
     private String etiquetaFalsa;
     private boolean tieneSaltoAFin;
     private int contadorElif;
 
-    private ContextoIf(String base) {
-      this.base = base;
-      this.etiquetaFin = base + "_fin";
-      this.etiquetaFalsa = base + "_siguiente";
+    private ContextoIf(String prefijo) {
+      this.prefijo = prefijo;
+      this.etiquetaFin = prefijo + "_fin";
+      this.etiquetaFalsa = prefijo + "_siguiente";
     }
   }
 
@@ -37,19 +37,19 @@ public class GeneradorCodigoIntermedio {
     private final String etiquetaFin;
     private List<String> instruccionesIncremento = new ArrayList<>();
 
-    private ContextoFor(String base) {
-      this.etiquetaCondicion = base + "_comparacion";
-      this.etiquetaCuerpo = base + "_cuerpo";
-      this.etiquetaIncremento = base + "_incremento";
-      this.etiquetaFin = base + "_fin";
+    private ContextoFor(String prefijo) {
+      this.etiquetaCondicion = prefijo + "_comparacion";
+      this.etiquetaCuerpo = prefijo + "_cuerpo";
+      this.etiquetaIncremento = prefijo + "_incremento";
+      this.etiquetaFin = prefijo + "_fin";
     }
   }
 
   private static class ContextoWhile {
-    private final String base;
+    private final String prefijo;
 
-    private ContextoWhile(String base) {
-      this.base = base;
+    private ContextoWhile(String prefijo) {
+      this.prefijo = prefijo;
     }
   }
 
@@ -362,14 +362,14 @@ public class GeneradorCodigoIntermedio {
    * @param funcion Funcion que contiene el bloque.
    */
   public void iniciarIf(ResultadoExpresion condicion, String funcion) {
-    String base = funcion + "_if_" + contadorEtiquetas++;
+    String prefijo = funcion + "_if_" + contadorEtiquetas++;
 
-    ContextoIf contexto = new ContextoIf(base);
+    ContextoIf contexto = new ContextoIf(prefijo);
     contextosIf.push(contexto);
 
-    emitirSaltoCondicionalVerdadero(condicion, base + "_bloque");
+    emitirSaltoCondicionalVerdadero(condicion, prefijo + "_bloque");
     emitir("goto " + contexto.etiquetaFalsa);
-    emitirEtiqueta(base + "_bloque");
+    emitirEtiqueta(prefijo + "_bloque");
   }
 
   /**
@@ -386,7 +386,7 @@ public class GeneradorCodigoIntermedio {
     contexto.contadorElif++;
 
     contexto.etiquetaFalsa =
-        contexto.base + "_elif_"
+        contexto.prefijo + "_elif_"
         + contexto.contadorElif + "_siguiente";
 
     contexto.tieneSaltoAFin = true;
@@ -404,13 +404,13 @@ public class GeneradorCodigoIntermedio {
 
     emitirSaltoCondicionalVerdadero(
         condicion,
-        contexto.base + "_elif_"
+        contexto.prefijo + "_elif_"
         + contexto.contadorElif + "_bloque"
     );
     emitir("goto " + contexto.etiquetaFalsa);
 
     emitirEtiqueta(
-        contexto.base + "_elif_"
+        contexto.prefijo + "_elif_"
         + contexto.contadorElif + "_bloque"
     );
   }
@@ -429,7 +429,7 @@ public class GeneradorCodigoIntermedio {
     contexto.etiquetaFalsa = null;
     contexto.tieneSaltoAFin = true;
 
-    emitirEtiqueta(contexto.base + "_else_bloque");
+    emitirEtiqueta(contexto.prefijo + "_else_bloque");
   }
 
   /**
@@ -459,9 +459,9 @@ public class GeneradorCodigoIntermedio {
    * @param funcion Funcion que contiene el ciclo.
    */
   public void iniciarFor(String funcion) {
-    String base = funcion + "_for_" + contadorEtiquetas++;
+    String prefijo = funcion + "_for_" + contadorEtiquetas++;
 
-    ContextoFor contexto = new ContextoFor(base);
+    ContextoFor contexto = new ContextoFor(prefijo);
 
     contextosFor.push(contexto);
     etiquetasFinCiclos.push(contexto.etiquetaFin);
@@ -538,14 +538,14 @@ public class GeneradorCodigoIntermedio {
    * @param funcion Funcion que contiene el ciclo.
    */
   public void comenzarWhile(String funcion) {
-    String base = funcion + "_while_" + contadorEtiquetas++;
+    String prefijo = funcion + "_while_" + contadorEtiquetas++;
 
-    ContextoWhile contexto = new ContextoWhile(base);
+    ContextoWhile contexto = new ContextoWhile(prefijo);
 
     contextosWhile.push(contexto);
-    etiquetasFinCiclos.push(base + "_fin");
+    etiquetasFinCiclos.push(prefijo + "_fin");
 
-    emitirEtiqueta(base + "_inicio");
+    emitirEtiqueta(prefijo + "_inicio");
   }
 
   /**
@@ -563,12 +563,12 @@ public class GeneradorCodigoIntermedio {
         && condicion.getLugar() != null) {
       emitir(
           "if " + condicion.getLugar()
-          + " goto " + contexto.base + "_bloque"
+          + " goto " + contexto.prefijo + "_bloque"
       );
     }
 
-    emitir("goto " + contexto.base + "_fin");
-    emitirEtiqueta(contexto.base + "_bloque");
+    emitir("goto " + contexto.prefijo + "_fin");
+    emitirEtiqueta(contexto.prefijo + "_bloque");
   }
 
   /**
@@ -579,8 +579,8 @@ public class GeneradorCodigoIntermedio {
   public void terminarWhile() {
     ContextoWhile contexto = contextosWhile.pop();
 
-    emitir("goto " + contexto.base + "_inicio");
-    emitirEtiqueta(contexto.base + "_fin");
+    emitir("goto " + contexto.prefijo + "_inicio");
+    emitirEtiqueta(contexto.prefijo + "_fin");
 
     etiquetasFinCiclos.pop();
   }
@@ -735,8 +735,8 @@ public class GeneradorCodigoIntermedio {
       return;
     }
 
-    for (int i = 0; i < elementos.size(); i++) {
-      ResultadoExpresion elemento = elementos.get(i);
+    for (int indice = 0; indice < elementos.size(); indice++) {
+      ResultadoExpresion elemento = elementos.get(indice);
 
       if (elemento == null || elemento.getLugar() == null) {
         continue;
@@ -744,7 +744,7 @@ public class GeneradorCodigoIntermedio {
 
       String lugar = obtenerLugarOperando(elemento.getLugar());
 
-      emitir(nombre + "[" + i + "] = " + lugar);
+      emitir(nombre + "[" + indice + "] = " + lugar);
     }
   }
 

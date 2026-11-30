@@ -75,20 +75,20 @@ public class EntradaSalidaMIPS {
         break;
 
       case "bool":
-        int id = contadorWrite++;
+        int sufijo = contadorWrite++;
 
         generador.emitir("    beq " + registro
-            + ", $zero, __write_falso_" + id);
+            + ", $zero, __write_falso_" + sufijo);
 
         generador.emitir("    nop");
         generador.emitir("    la $a0, __bool_true");
-        generador.emitir("    j __write_fin_" + id);
+        generador.emitir("    j __write_fin_" + sufijo);
         generador.emitir("    nop");
 
-        generador.emitir("__write_falso_" + id + ":");
+        generador.emitir("__write_falso_" + sufijo + ":");
         generador.emitir("    la $a0, __bool_false");
 
-        generador.emitir("__write_fin_" + id + ":");
+        generador.emitir("__write_fin_" + sufijo + ":");
         generador.emitir("    li $v0, 4");
         break;
 

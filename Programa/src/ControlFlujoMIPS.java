@@ -48,20 +48,21 @@ public class ControlFlujoMIPS {
    * @param instruccion Salto condicional del codigo intermedio.
    */
   void generarSaltoCondicional(String instruccion) {
-    String[] partes = instruccion.split("\\s+");
+    String[] componentes = instruccion.split("\\s+");
 
-    if (partes.length != 4 || !partes[2].equals("goto")) {
+    if (componentes.length != 4
+        || !componentes[2].equals("goto")) {
       throw new IllegalArgumentException(
           "Salto condicional invalido: " + instruccion
       );
     }
 
     String registro = generador.obtenerRegistroOperando(
-        partes[1], "$t8", "$f20"
+        componentes[1], "$t8", "$f20"
     );
 
     generador.emitir(
-        "    bne " + registro + ", $zero, " + partes[3]
+        "    bne " + registro + ", $zero, " + componentes[3]
     );
 
     generador.emitir("    nop");

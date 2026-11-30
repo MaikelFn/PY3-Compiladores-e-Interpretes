@@ -54,6 +54,26 @@ public class RegistrosMIPS {
   }
 
   /**
+   * Nombre: obtenerRegistrosOcupados
+   * Descripcion: Obtiene los registros que actualmente
+   * contienen valores de temporales.
+   * Salidas: Lista de registros ocupados.
+   *
+   * @return Lista de registros ocupados.
+   */
+  List<String> obtenerRegistrosOcupados() {
+    List<String> ocupados = new ArrayList<>();
+
+    for (String registro : registrosTemporales) {
+      if (registro != null) {
+        ocupados.add(registro);
+      }
+    }
+
+    return ocupados;
+  }
+
+  /**
    * Nombre: obtenerRegistroOperando
    * Descripcion: Obtiene el registro que contiene
    * el valor de un temporal, variable o literal.
@@ -106,10 +126,10 @@ public class RegistrosMIPS {
    * @param instruccion Declaracion del temporal.
    */
   void registrarTemporal(String instruccion) {
-    String[] partes = instruccion.split("\\s+", 2);
+    String[] componentes = instruccion.split("\\s+", 2);
 
-    String tipo = partes[0].substring(5);
-    String nombre = partes[1];
+    String tipo = componentes[0].substring(5);
+    String nombre = componentes[1];
 
     nombresTemporales.add(nombre);
     tiposTemporales.add(tipo);
@@ -190,8 +210,11 @@ public class RegistrosMIPS {
       int posicion,
       List<String> codigoIntermedio
   ) {
-    for (int i = posicion + 1; i < codigoIntermedio.size(); i++) {
-      String instruccion = codigoIntermedio.get(i).trim();
+    for (int indice = posicion + 1;
+        indice < codigoIntermedio.size();
+        indice++) {
+
+      String instruccion = codigoIntermedio.get(indice).trim();
 
       if (instruccion.startsWith("endfunc ")
           || instruccion.startsWith("func ")) {
@@ -206,10 +229,12 @@ public class RegistrosMIPS {
 
       instruccion = instruccion.replaceAll("\"[^\"]*\"|'[^']*'", "");
 
-      String[] partes = instruccion.split("[^\\p{L}\\p{N}_]+");
+      String[] componentes = instruccion.split(
+          "[^\\p{L}\\p{N}_]+"
+      );
 
-      for (String parte : partes) {
-        if (parte.equals(nombre)) {
+      for (String componente : componentes) {
+        if (componente.equals(nombre)) {
           return true;
         }
       }
@@ -233,9 +258,9 @@ public class RegistrosMIPS {
       int posicion,
       List<String> codigoIntermedio
   ) {
-    for (int i = 0; i < nombresTemporales.size(); i++) {
-      String nombre = nombresTemporales.get(i);
-      String registro = registrosTemporales.get(i);
+    for (int indice = 0; indice < nombresTemporales.size(); indice++) {
+      String nombre = nombresTemporales.get(indice);
+      String registro = registrosTemporales.get(indice);
 
       if (registro != null
           && !tieneUsoPosterior(

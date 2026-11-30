@@ -89,12 +89,12 @@ public class LiteralesMIPS {
    */
   void generarLiteralesCadena(List<String> codigoIntermedio) {
     for (String instruccion : codigoIntermedio) {
-      int inicio = instruccion.indexOf("\"");
-      int fin = instruccion.lastIndexOf("\"");
+      int posicionInicio = instruccion.indexOf("\"");
+      int posicionFin = instruccion.lastIndexOf("\"");
 
-      if (inicio != -1 && fin > inicio) {
+      if (posicionInicio != -1 && posicionFin > posicionInicio) {
         String literal = instruccion.substring(
-            inicio, fin + 1
+            posicionInicio, posicionFin + 1
         );
 
         registrarCadena(literal);
