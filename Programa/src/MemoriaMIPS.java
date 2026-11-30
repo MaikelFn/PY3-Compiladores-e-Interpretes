@@ -289,6 +289,36 @@ public class MemoriaMIPS {
   }
 
   /**
+   * Nombre: cargarDireccionVariable
+   * Descripcion: Carga la direccion de una variable.
+   * Entradas: Nombre de la variable y registro destino.
+   * Salidas: Direccion de memoria en el registro indicado.
+   */
+  void cargarDireccionVariable(
+      String nombre, String registro
+  ) {
+    if (esVariableLocal(nombre)) {
+      int desplazamiento =
+          obtenerDesplazamientoLocal(nombre);
+
+      generador.emitir(
+          "    addiu " + registro
+          + ", $sp, " + desplazamiento
+      );
+
+    } else if (esVariableGlobal(nombre)) {
+      generador.emitir(
+          "    la " + registro + ", " + nombre
+      );
+
+    } else {
+      throw new IllegalStateException(
+          "Variable no reconocida: " + nombre
+      );
+    }
+  }
+
+  /**
    * Nombre: cargarVariable
    * Descripcion: Carga el valor de una variable local
    * o global en un registro MIPS.

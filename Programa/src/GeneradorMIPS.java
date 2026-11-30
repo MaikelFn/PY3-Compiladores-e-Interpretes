@@ -33,6 +33,9 @@ public class GeneradorMIPS {
   private final AsignacionesMIPS asignaciones =
       new AsignacionesMIPS(this);
 
+  private final ArreglosMIPS arreglos =
+      new ArreglosMIPS(this);
+
   private final LiteralesMIPS literales =
       new LiteralesMIPS(this);
 
@@ -237,6 +240,21 @@ public class GeneradorMIPS {
 
         asignaciones.generarAsignacionLiteral(destino, origen);
 
+      } else if (destino.contains("[")
+          && destino.endsWith("]")) {
+
+        arreglos.generarAsignacionElementoArreglo(
+            destino, origen
+        );
+
+      } else if (registros.esTemporal(destino)
+          && origen.contains("[")
+          && origen.endsWith("]")) {
+
+        arreglos.generarAsignacionDesdeArreglo(
+            destino, origen
+        );
+
       } else if ((memoria.esVariableLocal(destino)
               || memoria.esVariableGlobal(destino))
           && registros.esTemporal(origen)) {
@@ -412,6 +430,19 @@ public class GeneradorMIPS {
         registroEntero,
         registroFloat
     );
+  }
+
+  /**
+   * Nombre: cargarDireccionVariable
+   * Descripcion: Solicita la direccion de una variable
+   * al modulo de memoria.
+   * Entradas: Nombre de la variable y registro destino.
+   * Salidas: Direccion cargada en un registro.
+   */
+  void cargarDireccionVariable(
+      String nombre, String registro
+  ) {
+    memoria.cargarDireccionVariable(nombre, registro);
   }
 
   /**
