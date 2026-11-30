@@ -162,9 +162,13 @@ public class GeneradorMIPS {
       } else if (obtenerFuncionActual() != null) {
         generarInstruccion(instruccion);
 
-        registros.liberarTemporalesSinUso(
-            i, codigoIntermedio
-        );
+        if (!instruccion.startsWith("param ")
+            && !instruccion.startsWith("temp_")) {
+
+          registros.liberarTemporalesSinUso(
+              i, codigoIntermedio
+          );
+        }
       }
     }
   }
@@ -190,7 +194,11 @@ public class GeneradorMIPS {
 
       generarInstruccion(instruccion);
 
-      registros.liberarTemporalesSinUso(i, codigoIntermedio);
+      if (!instruccion.startsWith("param ")
+          && !instruccion.startsWith("temp_")) {
+
+        registros.liberarTemporalesSinUso(i, codigoIntermedio);
+      }
     }
 
     inicializandoGlobales = false;
@@ -207,6 +215,12 @@ public class GeneradorMIPS {
   private void generarInstruccion(String instruccion) {
     if (instruccion.startsWith("temp_")) {
       registros.registrarTemporal(instruccion);
+
+    } else if (instruccion.startsWith("param_")) {
+      funciones.generarParametroFormal(instruccion);
+
+    } else if (instruccion.startsWith("param ")) {
+      funciones.registrarParametroReal(instruccion);
 
     } else if (instruccion.endsWith(":")) {
 
@@ -228,6 +242,10 @@ public class GeneradorMIPS {
 
       entradaSalida.generarRead(instruccion);
 
+    } else if (instruccion.startsWith("return ")) {
+
+      funciones.generarRetorno(instruccion);
+
     } else if (instruccion.contains(" = ")) {
 
       String[] partes = instruccion.split(" = ", 2);
@@ -236,6 +254,11 @@ public class GeneradorMIPS {
       String origen = partes[1].trim();
 
       if (registros.esTemporal(destino)
+          && origen.startsWith("call ")) {
+
+        funciones.generarLlamadaFuncion(destino, origen);
+
+      } else if (registros.esTemporal(destino)
           && esLiteral(origen)) {
 
         asignaciones.generarAsignacionLiteral(destino, origen);

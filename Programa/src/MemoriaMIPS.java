@@ -68,7 +68,9 @@ public class MemoriaMIPS {
         break;
       }
 
-      if (instruccion.startsWith("data_")) {
+      if (instruccion.startsWith("data_")
+          || instruccion.startsWith("param_")) {
+
         espacio += registrarVariableLocal(instruccion, espacio);
       }
     }
@@ -96,7 +98,9 @@ public class MemoriaMIPS {
   private int registrarVariableLocal(String instruccion, int desplazamiento) {
     String[] partes = instruccion.split("\\s+", 2);
 
-    String tipo = partes[0].substring(5);
+    String tipo = partes[0].substring(
+        partes[0].indexOf("_") + 1
+    );
     String nombre = partes[1];
 
     int espacio = 4;
