@@ -66,6 +66,10 @@ public class FuncionesMIPS {
 
     generador.emitir("    sw $ra, "
         + (espacioPila - 4) + "($sp)");
+
+    generador.emitir("    sw $fp, "
+        + (espacioPila - 8) + "($sp)");
+    generador.emitir("    move $fp, $sp");
   }
 
   /**
@@ -343,6 +347,9 @@ public class FuncionesMIPS {
 
     generador.emitir("    lw $ra, "
         + (espacioPila - 4) + "($sp)");
+
+    generador.emitir("    lw $fp, "
+        + (espacioPila - 8) + "($sp)");
 
     generador.emitir("    addiu $sp, $sp, " + espacioPila);
 

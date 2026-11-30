@@ -15,6 +15,11 @@ public class MemoriaMIPS {
   private final List<Integer> desplazamientosLocales = new ArrayList<>();
   private final List<Integer> dimensionesLocales = new ArrayList<>();
 
+  private final List<String> nombresTemporales = new ArrayList<>();
+  private final List<String> tiposTemporales = new ArrayList<>();
+  private final List<Integer> desplazamientosTemporales =
+      new ArrayList<>();
+
   private final List<String> nombresGlobales = new ArrayList<>();
   private final List<String> tiposGlobales = new ArrayList<>();
   private final List<Integer> dimensionesGlobales = new ArrayList<>();
@@ -28,6 +33,10 @@ public class MemoriaMIPS {
     tiposLocales.clear();
     desplazamientosLocales.clear();
     dimensionesLocales.clear();
+
+    nombresTemporales.clear();
+    tiposTemporales.clear();
+    desplazamientosTemporales.clear();
 
     nombresGlobales.clear();
     tiposGlobales.clear();
@@ -51,10 +60,15 @@ public class MemoriaMIPS {
   ) {
     int espacio = 0;
     boolean dentroFuncion = false;
+    boolean dentroOtraFuncion = false;
 
     nombresLocales.clear();
     tiposLocales.clear();
     desplazamientosLocales.clear();
+    dimensionesLocales.clear();
+    nombresTemporales.clear();
+    tiposTemporales.clear();
+    desplazamientosTemporales.clear();
 
     for (String instruccion : codigoIntermedio) {
       instruccion = instruccion.trim();
@@ -65,6 +79,25 @@ public class MemoriaMIPS {
       }
 
       if (!dentroFuncion) {
+        if (instruccion.startsWith("func ")) {
+          dentroOtraFuncion = true;
+          continue;
+        }
+
+        if (instruccion.startsWith("endfunc ")) {
+          dentroOtraFuncion = false;
+          continue;
+        }
+
+        if (nombre.equals("principal")
+            && !dentroOtraFuncion
+            && instruccion.startsWith("temp_")) {
+
+          espacio += registrarTemporalSpill(
+              instruccion, espacio
+          );
+        }
+
         continue;
       }
 
@@ -76,16 +109,76 @@ public class MemoriaMIPS {
           || instruccion.startsWith("param_")) {
 
         espacio += registrarVariableLocal(instruccion, espacio);
+
+      } else if (instruccion.startsWith("temp_")) {
+        espacio += registrarTemporalSpill(
+            instruccion, espacio
+        );
       }
     }
 
-    espacio += 4;
+    espacio += 8;
 
     while (espacio % 8 != 0) {
       espacio++;
     }
 
     return espacio;
+  }
+
+  private int registrarTemporalSpill(
+      String instruccion, int desplazamiento
+  ) {
+    String[] componentes = instruccion.split("\\s+", 2);
+    String tipo = componentes[0].substring(5);
+    String nombre = componentes[1];
+    int posicion = nombresTemporales.indexOf(nombre);
+
+    if (posicion != -1) {
+      return 0;
+    }
+
+    nombresTemporales.add(nombre);
+    tiposTemporales.add(tipo);
+    desplazamientosTemporales.add(desplazamiento);
+
+    return 4;
+  }
+
+  void almacenarTemporal(String nombre, String registro) {
+    int posicion = nombresTemporales.indexOf(nombre);
+
+    if (posicion == -1) {
+      throw new IllegalStateException(
+          "No se reservo espacio para el temporal: " + nombre
+      );
+    }
+
+    String operacion = tiposTemporales.get(posicion).equals("float")
+        ? "s.s" : "sw";
+
+    generador.emitir(
+        "    " + operacion + " " + registro + ", "
+        + desplazamientosTemporales.get(posicion) + "($fp)"
+    );
+  }
+
+  void cargarTemporal(String nombre, String registro) {
+    int posicion = nombresTemporales.indexOf(nombre);
+
+    if (posicion == -1) {
+      throw new IllegalStateException(
+          "No se reservo espacio para el temporal: " + nombre
+      );
+    }
+
+    String operacion = tiposTemporales.get(posicion).equals("float")
+        ? "l.s" : "lw";
+
+    generador.emitir(
+        "    " + operacion + " " + registro + ", "
+        + desplazamientosTemporales.get(posicion) + "($fp)"
+    );
   }
 
   /**

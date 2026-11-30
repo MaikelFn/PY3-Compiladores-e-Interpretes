@@ -1,5 +1,7 @@
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Nombre: RegistrosMIPS
@@ -19,6 +21,12 @@ public class RegistrosMIPS {
   private final List<String> registrosTemporales =
       new ArrayList<>();
 
+  private final List<Boolean> temporalesDerramados =
+      new ArrayList<>();
+
+  private final Set<String> temporalesProtegidos =
+      new HashSet<>();
+
   private final String[] registrosEnteros = {
       "$t0", "$t1", "$t2", "$t3",
       "$t4", "$t5", "$t6", "$t7"
@@ -37,6 +45,8 @@ public class RegistrosMIPS {
     nombresTemporales.clear();
     tiposTemporales.clear();
     registrosTemporales.clear();
+    temporalesDerramados.clear();
+    temporalesProtegidos.clear();
   }
 
   boolean esTemporal(String nombre) {
@@ -94,6 +104,15 @@ public class RegistrosMIPS {
       String registro = registrosTemporales.get(posicion);
 
       if (registro == null) {
+        if (temporalesDerramados.get(posicion)) {
+          String tipo = tiposTemporales.get(posicion);
+          String registroAuxiliar = tipo.equals("float")
+              ? registroFloat : registroEntero;
+
+          generador.cargarTemporal(operando, registroAuxiliar);
+          return registroAuxiliar;
+        }
+
         throw new IllegalStateException(
             "Temporal sin registro asignado: " + operando
         );
@@ -134,17 +153,19 @@ public class RegistrosMIPS {
     nombresTemporales.add(nombre);
     tiposTemporales.add(tipo);
     registrosTemporales.add(null);
+    temporalesDerramados.add(false);
   }
 
   /**
    * Nombre: asignarRegistroTemporal
    * Descripcion: Asigna un registro MIPS disponible
-   * a un temporal del codigo intermedio.
+   * a un temporal del codigo intermedio. Si no hay registros
+   * libres, guarda otro temporal en su espacio de pila.
    * Entradas: Nombre del temporal.
    * Salidas: Registro MIPS asignado.
    *
    * @param nombre Nombre del temporal.
-   * @return Registro asignado o null si no hay disponibles.
+   * @return Registro asignado.
    */
   String asignarRegistroTemporal(String nombre) {
     int posicion = nombresTemporales.indexOf(nombre);
@@ -170,11 +191,77 @@ public class RegistrosMIPS {
     for (String candidato : disponibles) {
       if (!registrosTemporales.contains(candidato)) {
         registrosTemporales.set(posicion, candidato);
+        temporalesDerramados.set(posicion, false);
         return candidato;
       }
     }
 
-    return null;
+    for (String candidato : disponibles) {
+      for (int indice = 0;
+          indice < registrosTemporales.size();
+          indice++) {
+
+        if (!candidato.equals(registrosTemporales.get(indice))
+            || temporalesProtegidos.contains(
+                nombresTemporales.get(indice)
+            )) {
+
+          continue;
+        }
+
+        generador.almacenarTemporal(
+            nombresTemporales.get(indice), candidato
+        );
+        registrosTemporales.set(indice, null);
+        temporalesDerramados.set(indice, true);
+
+        registrosTemporales.set(posicion, candidato);
+        temporalesDerramados.set(posicion, false);
+        return candidato;
+      }
+    }
+
+    throw new IllegalStateException(
+        "No se pudo derramar un temporal para asignar: " + nombre
+    );
+  }
+
+  void protegerTemporales(String instruccion) {
+    temporalesProtegidos.clear();
+    instruccion = instruccion.replaceAll(
+        "\"[^\"]*\"|'[^']*'", ""
+    );
+
+    String[] componentes = instruccion.split(
+        "[^\\p{L}\\p{N}_]+"
+    );
+
+    for (String componente : componentes) {
+      if (nombresTemporales.contains(componente)) {
+        temporalesProtegidos.add(componente);
+      }
+    }
+  }
+
+  void liberarTemporalesProtegidos() {
+    temporalesProtegidos.clear();
+  }
+
+  void sincronizarTemporales() {
+    for (int indice = 0;
+        indice < registrosTemporales.size();
+        indice++) {
+
+      String registro = registrosTemporales.get(indice);
+
+      if (registro != null) {
+        generador.almacenarTemporal(
+            nombresTemporales.get(indice), registro
+        );
+        registrosTemporales.set(indice, null);
+        temporalesDerramados.set(indice, true);
+      }
+    }
   }
 
   /**
@@ -268,6 +355,14 @@ public class RegistrosMIPS {
           )) {
 
         liberarRegistroTemporal(nombre);
+        temporalesDerramados.set(indice, false);
+      } else if (registro == null
+          && temporalesDerramados.get(indice)
+          && !tieneUsoPosterior(
+              nombre, posicion, codigoIntermedio
+          )) {
+
+        temporalesDerramados.set(indice, false);
       }
     }
   }

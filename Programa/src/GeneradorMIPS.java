@@ -224,6 +224,23 @@ public class GeneradorMIPS {
    * @param instruccion Instruccion que se desea traducir.
    */
   private void generarInstruccion(String instruccion) {
+    if (instruccion.startsWith("goto ")
+        || instruccion.startsWith("if ")
+        || instruccion.endsWith(":")) {
+
+      registros.sincronizarTemporales();
+    }
+
+    registros.protegerTemporales(instruccion);
+
+    try {
+      generarInstruccionProtegida(instruccion);
+    } finally {
+      registros.liberarTemporalesProtegidos();
+    }
+  }
+
+  private void generarInstruccionProtegida(String instruccion) {
     if (instruccion.startsWith("temp_")) {
       registros.registrarTemporal(instruccion);
 
@@ -520,6 +537,14 @@ public class GeneradorMIPS {
    */
   void almacenarVariable(String nombre, String registro) {
     memoria.almacenarVariable(nombre, registro);
+  }
+
+  void almacenarTemporal(String nombre, String registro) {
+    memoria.almacenarTemporal(nombre, registro);
+  }
+
+  void cargarTemporal(String nombre, String registro) {
+    memoria.cargarTemporal(nombre, registro);
   }
 
   /**
