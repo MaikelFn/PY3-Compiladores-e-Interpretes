@@ -23,14 +23,14 @@ public class Main {
      */
     public static void main(String[] args) {
 
-        String rutaEntrada = "pruebas/Prueba.txt";
+        String rutaEntrada = SelectorArchivos.elegirFuente(args);
+        String rutaCodigoMIPS = SelectorArchivos.elegirDestino(rutaEntrada, args);
         String rutaTokens = "salida/tokens.txt";
         String rutaErroresLexicos = "salida/errores_lexicos.txt";
         String rutaErroresSintacticos = "salida/errores_sintacticos.txt";
         String rutaErroresSemanticos = "salida/errores_semanticos.txt";
         String rutaTablaSimbolos = "salida/tabla_simbolos.txt";
         String rutaCodigoIntermedio = "salida/codigo_intermedio.txt";
-        String rutaCodigoMIPS = "salida/Prueba.asm";
 
         boolean huboErroresLexicos = analizarLexico(
             rutaEntrada,
