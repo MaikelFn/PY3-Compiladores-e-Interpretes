@@ -146,15 +146,17 @@ public class FuncionesMIPS {
   }
 
   /**
-   * Nombre: generarEnvioParametros
-   * Descripcion: Reserva espacio en la pila y almacena
-   * los argumentos de una llamada.
-   * Entradas: Parametros reales registrados.
-   * Salidas: Cantidad de bytes reservados en la pila.
-   * Restricciones: Los argumentos deben ser temporales.
+   * Nombre: reservarEspacioPila
+   * Descripcion: Reserva un bloque alineado a 8 bytes
+   * en la pila para argumentos o registros guardados.
+   * Entradas: Cantidad de elementos de 4 bytes.
+   * Salidas: Cantidad de bytes reservados.
+   *
+   * @param cantidad Numero de elementos a reservar.
+   * @return Espacio reservado en bytes.
    */
-  private int generarEnvioParametros() {
-    int espacio = parametrosReales.size() * 4;
+  private int reservarEspacioPila(int cantidad) {
+    int espacio = cantidad * 4;
 
     while (espacio % 8 != 0) {
       espacio++;
@@ -165,6 +167,20 @@ public class FuncionesMIPS {
           "    addiu $sp, $sp, -" + espacio
       );
     }
+
+    return espacio;
+  }
+
+  /**
+   * Nombre: generarEnvioParametros
+   * Descripcion: Reserva espacio en la pila y almacena
+   * los argumentos de una llamada.
+   * Entradas: Parametros reales registrados.
+   * Salidas: Cantidad de bytes reservados en la pila.
+   * Restricciones: Los argumentos deben ser temporales.
+   */
+  private int generarEnvioParametros() {
+    int espacio = reservarEspacioPila(parametrosReales.size());
 
     for (int indice = 0; indice < parametrosReales.size(); indice++) {
       String operando = parametrosReales.get(indice);
@@ -208,17 +224,7 @@ public class FuncionesMIPS {
    * @return Espacio reservado en la pila.
    */
   private int guardarRegistros(List<String> registros) {
-    int espacio = registros.size() * 4;
-
-    while (espacio % 8 != 0) {
-      espacio++;
-    }
-
-    if (espacio > 0) {
-      generador.emitir(
-          "    addiu $sp, $sp, -" + espacio
-      );
-    }
+    int espacio = reservarEspacioPila(registros.size());
 
     for (int indice = 0; indice < registros.size(); indice++) {
       String registro = registros.get(indice);

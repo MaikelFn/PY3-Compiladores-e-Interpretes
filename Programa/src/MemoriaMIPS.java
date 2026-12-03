@@ -145,25 +145,48 @@ public class MemoriaMIPS {
     return 4;
   }
 
+  /**
+   * Nombre: almacenarTemporal
+   * Descripcion: Almacena el valor de un registro
+   * en el espacio de pila de un temporal derramado.
+   * Entradas: Nombre del temporal y registro origen.
+   * Salidas: Instruccion de almacenamiento en MIPS.
+   *
+   * @param nombre Nombre del temporal.
+   * @param registro Registro origen.
+   */
   void almacenarTemporal(String nombre, String registro) {
-    int posicion = nombresTemporales.indexOf(nombre);
-
-    if (posicion == -1) {
-      throw new IllegalStateException(
-          "No se reservo espacio para el temporal: " + nombre
-      );
-    }
-
-    String operacion = tiposTemporales.get(posicion).equals("float")
-        ? "s.s" : "sw";
-
-    generador.emitir(
-        "    " + operacion + " " + registro + ", "
-        + desplazamientosTemporales.get(posicion) + "($fp)"
-    );
+    accederTemporal(nombre, registro, false);
   }
 
+  /**
+   * Nombre: cargarTemporal
+   * Descripcion: Carga el valor de un temporal derramado
+   * desde su espacio de pila en un registro MIPS.
+   * Entradas: Nombre del temporal y registro destino.
+   * Salidas: Instruccion de carga en MIPS.
+   *
+   * @param nombre Nombre del temporal.
+   * @param registro Registro destino.
+   */
   void cargarTemporal(String nombre, String registro) {
+    accederTemporal(nombre, registro, true);
+  }
+
+  /**
+   * Nombre: accederTemporal
+   * Descripcion: Genera una instruccion de carga o
+   * almacenamiento para un temporal en la pila.
+   * Entradas: Nombre, registro y tipo de acceso.
+   * Salidas: Instruccion de acceso a memoria.
+   *
+   * @param nombre Nombre del temporal.
+   * @param registro Registro MIPS.
+   * @param cargar true para cargar, false para almacenar.
+   */
+  private void accederTemporal(
+      String nombre, String registro, boolean cargar
+  ) {
     int posicion = nombresTemporales.indexOf(nombre);
 
     if (posicion == -1) {
@@ -172,8 +195,14 @@ public class MemoriaMIPS {
       );
     }
 
-    String operacion = tiposTemporales.get(posicion).equals("float")
-        ? "l.s" : "lw";
+    String tipo = tiposTemporales.get(posicion);
+    String operacion;
+
+    if (tipo.equals("float")) {
+      operacion = cargar ? "l.s" : "s.s";
+    } else {
+      operacion = cargar ? "lw" : "sw";
+    }
 
     generador.emitir(
         "    " + operacion + " " + registro + ", "

@@ -307,22 +307,13 @@ public class GeneradorMIPS {
             destino, origen
         );
 
-      } else if ((memoria.esVariableLocal(destino)
-              || memoria.esVariableGlobal(destino))
-          && registros.esTemporal(origen)) {
+      } else if (esVariable(destino)
+          && (registros.esTemporal(origen) || esVariable(origen))) {
 
-        asignaciones.generarAsignacionDesdeTemporal(destino, origen);
-
-      } else if ((memoria.esVariableLocal(destino)
-              || memoria.esVariableGlobal(destino))
-          && (memoria.esVariableLocal(origen)
-              || memoria.esVariableGlobal(origen))) {
-
-        asignaciones.generarAsignacionEntreVariables(destino, origen);
+        asignaciones.generarAsignacionVariable(destino, origen);
 
       } else if (registros.esTemporal(destino)
-          && (memoria.esVariableLocal(origen)
-              || memoria.esVariableGlobal(origen))) {
+          && esVariable(origen)) {
 
         asignaciones.generarAsignacionDesdeVariable(destino, origen);
 
@@ -382,6 +373,21 @@ public class GeneradorMIPS {
         logica.generarNegacionLogica(destino, operando);
       }
     }
+  }
+
+  /**
+   * Nombre: esVariable
+   * Descripcion: Verifica si un nombre corresponde
+   * a una variable local o global.
+   * Entradas: Nombre del operando.
+   * Salidas: Resultado de la verificacion.
+   *
+   * @param nombre Nombre del operando.
+   * @return true si es variable, false en caso contrario.
+   */
+  private boolean esVariable(String nombre) {
+    return memoria.esVariableLocal(nombre)
+        || memoria.esVariableGlobal(nombre);
   }
 
   /**

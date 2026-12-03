@@ -7,8 +7,6 @@ public class EntradaSalidaMIPS {
 
   private final GeneradorMIPS generador;
 
-  private static final boolean SALTO_LINEA_EN_WRITE = true;
-
   private boolean utilizaImpresionBool = false;
 
   public EntradaSalidaMIPS(GeneradorMIPS generador) {
@@ -92,11 +90,9 @@ public class EntradaSalidaMIPS {
       generador.emitir("    syscall");
     }
 
-    if (SALTO_LINEA_EN_WRITE) {
-      generador.emitir("    li $v0, 11");
-      generador.emitir("    li $a0, 10");
-      generador.emitir("    syscall");
-    }
+    generador.emitir("    li $v0, 11");
+    generador.emitir("    li $a0, 10");
+    generador.emitir("    syscall");
   }
 
   /**

@@ -28,42 +28,20 @@ public class AsignacionesMIPS {
   }
 
   /**
-   * Nombre: generarAsignacionDesdeTemporal
-   * Descripcion: Almacena el valor de un temporal
-   * en una variable local o global.
-   * Entradas: Variable destino y temporal origen.
-   * Salidas: Instruccion de almacenamiento en MIPS.
-   *
-   * @param destino Nombre de la variable destino.
-   * @param temporal Nombre del temporal origen.
-   */
-  void generarAsignacionDesdeTemporal(
-      String destino,
-      String temporal
-  ) {
-    String registro = generador.obtenerRegistroOperando(
-        temporal, "$t8", "$f20"
-    );
-
-    generador.almacenarVariable(destino, registro);
-  }
-
-  /**
-   * Nombre: generarAsignacionEntreVariables
-   * Descripcion: Copia el valor de una variable
-   * local o global hacia otra variable.
-   * Entradas: Variable destino y variable origen.
+   * Nombre: generarAsignacionVariable
+   * Descripcion: Almacena en una variable local o global
+   * el valor de un temporal, variable u otro operando.
+   * Entradas: Variable destino y operando origen.
    * Salidas: Instrucciones de carga y almacenamiento MIPS.
    *
    * @param destino Nombre de la variable destino.
-   * @param origen Nombre de la variable origen.
+   * @param origen Nombre del operando origen.
    */
-  void generarAsignacionEntreVariables(String destino, String origen) {
-    String tipo = generador.obtenerTipoOperando(origen);
+  void generarAsignacionVariable(String destino, String origen) {
+    String registro = generador.obtenerRegistroOperando(
+        origen, "$t8", "$f20"
+    );
 
-    String registro = tipo.equals("float") ? "$f20" : "$t8";
-
-    generador.cargarVariable(origen, registro);
     generador.almacenarVariable(destino, registro);
   }
 

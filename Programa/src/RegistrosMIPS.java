@@ -265,22 +265,6 @@ public class RegistrosMIPS {
   }
 
   /**
-   * Nombre: liberarRegistroTemporal
-   * Descripcion: Libera el registro MIPS asignado a un temporal.
-   * Entradas: Nombre del temporal.
-   * Salidas: Registro disponible para una nueva asignacion.
-   *
-   * @param nombre Nombre del temporal.
-   */
-  private void liberarRegistroTemporal(String nombre) {
-    int posicion = nombresTemporales.indexOf(nombre);
-
-    if (posicion != -1) {
-      registrosTemporales.set(posicion, null);
-    }
-  }
-
-  /**
    * Nombre: tieneUsoPosterior
    * Descripcion: Busca referencias posteriores a un temporal
    * dentro de la misma funcion o seccion global.
@@ -349,19 +333,12 @@ public class RegistrosMIPS {
       String nombre = nombresTemporales.get(indice);
       String registro = registrosTemporales.get(indice);
 
-      if (registro != null
+      if ((registro != null || temporalesDerramados.get(indice))
           && !tieneUsoPosterior(
               nombre, posicion, codigoIntermedio
           )) {
 
-        liberarRegistroTemporal(nombre);
-        temporalesDerramados.set(indice, false);
-      } else if (registro == null
-          && temporalesDerramados.get(indice)
-          && !tieneUsoPosterior(
-              nombre, posicion, codigoIntermedio
-          )) {
-
+        registrosTemporales.set(indice, null);
         temporalesDerramados.set(indice, false);
       }
     }
