@@ -9,7 +9,7 @@ public class EntradaSalidaMIPS {
 
   private static final boolean SALTO_LINEA_EN_WRITE = true;
 
-  private int contadorWrite = 0;
+  private boolean utilizaImpresionBool = false;
 
   public EntradaSalidaMIPS(GeneradorMIPS generador) {
     this.generador = generador;
@@ -17,11 +17,11 @@ public class EntradaSalidaMIPS {
 
   /**
    * Nombre: reiniciar
-   * Descripcion: Reinicia el contador de etiquetas
-   * utilizadas en las impresiones booleanas.
+   * Descripcion: Reinicia el estado de las subrutinas
+   * de entrada y salida.
    */
   void reiniciar() {
-    contadorWrite = 0;
+    utilizaImpresionBool = false;
   }
 
   /**
@@ -75,21 +75,11 @@ public class EntradaSalidaMIPS {
         break;
 
       case "bool":
-        int sufijo = contadorWrite++;
+        utilizaImpresionBool = true;
 
-        generador.emitir("    beq " + registro
-            + ", $zero, __write_falso_" + sufijo);
-
+        generador.emitir("    move $a0, " + registro);
+        generador.emitir("    jal __imprimirBool");
         generador.emitir("    nop");
-        generador.emitir("    la $a0, __bool_true");
-        generador.emitir("    j __write_fin_" + sufijo);
-        generador.emitir("    nop");
-
-        generador.emitir("__write_falso_" + sufijo + ":");
-        generador.emitir("    la $a0, __bool_false");
-
-        generador.emitir("__write_fin_" + sufijo + ":");
-        generador.emitir("    li $v0, 4");
         break;
 
       default:
@@ -98,7 +88,9 @@ public class EntradaSalidaMIPS {
         );
     }
 
-    generador.emitir("    syscall");
+    if (!"bool".equals(tipo)) {
+      generador.emitir("    syscall");
+    }
 
     if (SALTO_LINEA_EN_WRITE) {
       generador.emitir("    li $v0, 11");
@@ -123,12 +115,6 @@ public class EntradaSalidaMIPS {
     String tipo = generador.obtenerTipoOperando(temporal);
 
     String registro = generador.asignarRegistroTemporal(temporal);
-
-    if (registro == null) {
-      throw new IllegalStateException(
-          "No hay registros disponibles para: " + temporal
-      );
-    }
 
     switch (tipo) {
       case "int":
@@ -155,5 +141,37 @@ public class EntradaSalidaMIPS {
             "Tipo no soportado en read: " + tipo
         );
     }
+  }
+
+  /**
+   * Nombre: generarSubrutinas
+   * Descripcion: Genera la subrutina para imprimir
+   * valores booleanos cuando es utilizada.
+   * Entradas MIPS: Valor booleano en $a0.
+   * Salidas: Impresion de true o false.
+   */
+  void generarSubrutinas() {
+    if (!utilizaImpresionBool) {
+      return;
+    }
+
+    generador.emitir("");
+    generador.emitir("__imprimirBool:");
+
+    generador.emitir("    beq $a0, $zero, __imprimirBool_falso");
+    generador.emitir("    nop");
+
+    generador.emitir("    la $a0, __bool_true");
+    generador.emitir("    j __imprimirBool_fin");
+    generador.emitir("    nop");
+
+    generador.emitir("__imprimirBool_falso:");
+    generador.emitir("    la $a0, __bool_false");
+
+    generador.emitir("__imprimirBool_fin:");
+    generador.emitir("    li $v0, 4");
+    generador.emitir("    syscall");
+    generador.emitir("    jr $ra");
+    generador.emitir("    nop");
   }
 }

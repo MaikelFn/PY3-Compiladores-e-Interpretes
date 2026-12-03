@@ -48,12 +48,6 @@ public class RelacionalMIPS {
     String registroDestino =
         generador.asignarRegistroTemporal(destino);
 
-    if (registroDestino == null) {
-      throw new IllegalStateException(
-          "No hay registros disponibles para: " + destino
-      );
-    }
-
     String tipo = generador.obtenerTipoOperando(operando1);
 
     if (tipo.equals("float")) {

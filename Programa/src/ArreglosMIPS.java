@@ -5,14 +5,14 @@
 public class ArreglosMIPS {
 
   private final GeneradorMIPS generador;
-  private boolean requiereManejadorErrorIndice;
+  private boolean utilizaArreglos = false;
 
   public ArreglosMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }
 
   void reiniciar() {
-    requiereManejadorErrorIndice = false;
+    utilizaArreglos = false;
   }
 
   /**
@@ -42,14 +42,15 @@ public class ArreglosMIPS {
 
   /**
    * Nombre: generarDireccionElemento
-   * Descripcion: Calcula la direccion de un elemento.
+   * Descripcion: Genera una llamada a la subrutina
+   * que valida el indice y calcula la direccion.
    * Entradas: Acceso a un elemento del arreglo.
    * Salidas: Direccion calculada en $t9.
-   * Restricciones: Cada elemento ocupa 4 bytes.
    */
   private void generarDireccionElemento(String acceso) {
     String nombre = obtenerNombreArreglo(acceso);
     String indice = obtenerIndice(acceso);
+
     int dimension = generador.obtenerDimensionArreglo(nombre);
 
     String registroIndice =
@@ -57,34 +58,46 @@ public class ArreglosMIPS {
             indice, "$t8", "$f20"
         );
 
-    generador.emitir(
-        "    bltz " + registroIndice + ", __error_indice_arreglo"
-    );
-    generador.emitir("    nop");
-    generador.emitir("    li $t9, " + dimension);
-    generador.emitir(
-        "    bge " + registroIndice
-        + ", $t9, __error_indice_arreglo"
-    );
+    generador.cargarDireccionVariable(nombre, "$a0");
+
+    generador.emitir("    move $a1, " + registroIndice);
+    generador.emitir("    li $a2, " + dimension);
+
+    generador.emitir("    jal __direccionArreglo");
     generador.emitir("    nop");
 
-    generador.emitir(
-        "    sll $t9, " + registroIndice + ", 2"
-    );
+    generador.emitir("    move $t9, $v0");
 
-    generador.cargarDireccionVariable(nombre, "$t8");
-
-    generador.emitir(
-        "    addu $t9, $t8, $t9"
-    );
-
-    requiereManejadorErrorIndice = true;
+    utilizaArreglos = true;
   }
 
-  void generarManejadorErrorIndice() {
-    if (!requiereManejadorErrorIndice) {
+  /**
+   * Nombre: generarSubrutinas
+   * Descripcion: Genera la subrutina de acceso
+   * a arreglos y el manejador de indices invalidos.
+   * Entradas MIPS: Direccion base en $a0,
+   * indice en $a1 y dimension en $a2.
+   * Salidas: Direccion del elemento en $v0.
+   */
+  void generarSubrutinas() {
+    if (!utilizaArreglos) {
       return;
     }
+
+    generador.emitir("");
+    generador.emitir("__direccionArreglo:");
+
+    generador.emitir("    bltz $a1, __error_indice_arreglo");
+    generador.emitir("    nop");
+
+    generador.emitir("    bge $a1, $a2, __error_indice_arreglo");
+    generador.emitir("    nop");
+
+    generador.emitir("    sll $v0, $a1, 2");
+    generador.emitir("    addu $v0, $a0, $v0");
+
+    generador.emitir("    jr $ra");
+    generador.emitir("    nop");
 
     generador.emitir("");
     generador.emitir("__error_indice_arreglo:");
@@ -108,12 +121,6 @@ public class ArreglosMIPS {
 
     String registro =
         generador.asignarRegistroTemporal(destino);
-
-    if (registro == null) {
-      throw new IllegalStateException(
-          "No hay registros disponibles para: " + destino
-      );
-    }
 
     if ("float".equals(tipo)) {
       generador.emitir(

@@ -24,12 +24,6 @@ public class AsignacionesMIPS {
   void generarAsignacionLiteral(String temporal, String literal) {
     String registro = generador.asignarRegistroTemporal(temporal);
 
-    if (registro == null) {
-      throw new IllegalStateException(
-          "No hay registros disponibles para: " + temporal
-      );
-    }
-
     generador.cargarLiteral(literal, registro);
   }
 
@@ -85,12 +79,6 @@ public class AsignacionesMIPS {
    */
   void generarAsignacionDesdeVariable(String temporal, String origen) {
     String registro = generador.asignarRegistroTemporal(temporal);
-
-    if (registro == null) {
-      throw new IllegalStateException(
-          "No hay registros disponibles para: " + temporal
-      );
-    }
 
     generador.cargarVariable(origen, registro);
   }

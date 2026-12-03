@@ -323,12 +323,6 @@ public class FuncionesMIPS {
         destino
     );
 
-    if (registro == null) {
-      throw new IllegalStateException(
-          "No hay registros disponibles para: " + destino
-      );
-    }
-
     if ("float".equals(tipo)) {
       generador.emitir("    mov.s " + registro + ", $f0");
     } else {

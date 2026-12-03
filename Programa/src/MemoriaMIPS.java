@@ -284,7 +284,7 @@ public class MemoriaMIPS {
    * Descripcion: Obtiene el desplazamiento de una variable
    * local dentro del marco de pila.
    * Entradas: Nombre de la variable.
-   * Salidas: Desplazamiento respecto al registro $sp.
+   * Salidas: Desplazamiento respecto al registro $fp.
    *
    * @param nombre Nombre de la variable.
    * @return Desplazamiento o -1 si la variable no existe.
@@ -438,7 +438,7 @@ public class MemoriaMIPS {
 
       generador.emitir(
           "    addiu " + registro
-          + ", $sp, " + desplazamiento
+          + ", $fp, " + desplazamiento
       );
 
     } else if (esVariableGlobal(nombre)) {
@@ -501,7 +501,7 @@ public class MemoriaMIPS {
 
     if (local) {
       tipo = obtenerTipoLocal(nombre);
-      direccion = obtenerDesplazamientoLocal(nombre) + "($sp)";
+      direccion = obtenerDesplazamientoLocal(nombre) + "($fp)";
 
     } else if (esVariableGlobal(nombre)) {
       tipo = obtenerTipoGlobal(nombre);

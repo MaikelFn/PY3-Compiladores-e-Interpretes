@@ -135,12 +135,6 @@ public class AritmeticaMIPS {
     String registroDestino =
         generador.asignarRegistroTemporal(destino);
 
-    if (registroDestino == null) {
-      throw new IllegalStateException(
-          "No hay registros disponibles para: " + destino
-      );
-    }
-
     String tipo = generador.obtenerTipoOperando(destino);
 
     if (tipo.equals("float")) {

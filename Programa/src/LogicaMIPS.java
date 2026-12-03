@@ -36,12 +36,6 @@ public class LogicaMIPS {
     String registroDestino =
         generador.asignarRegistroTemporal(destino);
 
-    if (registroDestino == null) {
-      throw new IllegalStateException(
-          "No hay registros disponibles para: " + destino
-      );
-    }
-
     String operacion;
 
     switch (operador) {
@@ -81,12 +75,6 @@ public class LogicaMIPS {
 
     String registroDestino =
         generador.asignarRegistroTemporal(destino);
-
-    if (registroDestino == null) {
-      throw new IllegalStateException(
-          "No hay registros disponibles para: " + destino
-      );
-    }
 
     generador.emitir("    xori " + registroDestino
         + ", " + registro + ", 1");

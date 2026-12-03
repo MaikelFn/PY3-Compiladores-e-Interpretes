@@ -110,7 +110,8 @@ public class GeneradorMIPS {
 
     aritmetica.generarSubrutinas();
     relacional.generarSubrutinas();
-    arreglos.generarManejadorErrorIndice();
+    arreglos.generarSubrutinas();
+    entradaSalida.generarSubrutinas();
   }
 
   /**
@@ -555,7 +556,8 @@ public class GeneradorMIPS {
    * Salidas: Registro MIPS asignado.
    *
    * @param nombre Nombre del temporal.
-   * @return Registro asignado o null si no hay disponibles.
+   * @return Registro MIPS asignado.
+   * @throws IllegalStateException Si no se puede asignar un registro.
    */
   String asignarRegistroTemporal(String nombre) {
     return registros.asignarRegistroTemporal(nombre);
