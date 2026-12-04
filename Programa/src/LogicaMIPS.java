@@ -7,6 +7,16 @@ public class LogicaMIPS {
 
   private final GeneradorMIPS generador;
 
+  /**
+   * Nombre: LogicaMIPS
+   * Descripcion: Inicializa el modulo encargado de traducir
+   * operaciones logicas a instrucciones MIPS.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de operaciones logicas inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public LogicaMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }

@@ -7,10 +7,29 @@ public class ArreglosMIPS {
   private final GeneradorMIPS generador;
   private boolean utilizaArreglos = false;
 
+  /**
+   * Nombre: ArreglosMIPS
+   * Descripcion: Inicializa el modulo encargado de generar
+   * accesos, asignaciones y validaciones de indices de arreglos.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de arreglos inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public ArreglosMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }
 
+  /**
+   * Nombre: reiniciar
+   * Descripcion: Restablece el indicador que determina
+   * si se utilizaron accesos a arreglos durante la
+   * generacion del codigo MIPS.
+   * Entradas: Ninguna.
+   * Salidas: Indicador de uso de arreglos desactivado.
+   * Restricciones: Ninguna.
+   */
   void reiniciar() {
     utilizaArreglos = false;
   }

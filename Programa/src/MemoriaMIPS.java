@@ -24,10 +24,28 @@ public class MemoriaMIPS {
   private final List<String> tiposGlobales = new ArrayList<>();
   private final List<Integer> dimensionesGlobales = new ArrayList<>();
 
+  /**
+   * Nombre: MemoriaMIPS
+   * Descripcion: Inicializa el modulo encargado de administrar
+   * la memoria de variables, arreglos y temporales.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de memoria inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public MemoriaMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }
 
+  /**
+   * Nombre: reiniciar
+   * Descripcion: Limpia la informacion registrada de las
+   * variables locales, globales, arreglos y temporales.
+   * Entradas: Ninguna.
+   * Salidas: Estado del modulo de memoria reiniciado.
+   * Restricciones: Ninguna.
+   */
   void reiniciar() {
     nombresLocales.clear();
     tiposLocales.clear();
@@ -126,6 +144,19 @@ public class MemoriaMIPS {
     return espacio;
   }
 
+  /**
+   * Nombre: registrarTemporalSpill
+   * Descripcion: Registra el nombre, tipo y desplazamiento
+   * de un temporal para reservar su espacio en la pila.
+   * Entradas: Declaracion del temporal y desplazamiento.
+   * Salidas: Cantidad de bytes requeridos por el temporal.
+   * Restricciones: La instruccion debe corresponder a una
+   * declaracion de temporal del codigo intermedio.
+   *
+   * @param instruccion Declaracion del temporal.
+   * @param desplazamiento Posicion relativa en la pila.
+   * @return 4 si se registra el temporal o 0 si ya existe.
+   */
   private int registrarTemporalSpill(
       String instruccion, int desplazamiento
   ) {
@@ -280,6 +311,20 @@ public class MemoriaMIPS {
     return tiposLocales.get(posicion);
   }
 
+  /**
+   * Nombre: obtenerDimensionArreglo
+   * Descripcion: Obtiene la cantidad de elementos de un
+   * arreglo registrado como variable local o global.
+   * Entradas: Nombre del arreglo.
+   * Salidas: Dimension del arreglo.
+   * Restricciones: La variable debe corresponder a un
+   * arreglo previamente registrado.
+   *
+   * @param nombre Nombre del arreglo.
+   * @return Cantidad de elementos del arreglo.
+   * @throws IllegalStateException Si el arreglo no existe
+   * o la variable no corresponde a un arreglo.
+   */
   int obtenerDimensionArreglo(String nombre) {
     if (esVariableLocal(nombre)) {
       int posicion = nombresLocales.indexOf(nombre);

@@ -9,6 +9,17 @@ public class EntradaSalidaMIPS {
 
   private boolean utilizaImpresionBool = false;
 
+  /**
+   * Nombre: EntradaSalidaMIPS
+   * Descripcion: Inicializa el modulo encargado de generar
+   * instrucciones de lectura y escritura mediante llamadas
+   * al sistema de MIPS.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de entrada y salida inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public EntradaSalidaMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }

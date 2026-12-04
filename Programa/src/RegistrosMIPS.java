@@ -37,10 +37,28 @@ public class RegistrosMIPS {
       "$f10", "$f14", "$f16", "$f18"
   };
 
+  /**
+   * Nombre: RegistrosMIPS
+   * Descripcion: Inicializa el modulo encargado de administrar
+   * la asignacion, liberacion y derramamiento de registros MIPS.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de registros inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public RegistrosMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }
 
+  /**
+   * Nombre: reiniciar
+   * Descripcion: Limpia las listas de temporales, tipos,
+   * registros asignados y temporales derramados y protegidos.
+   * Entradas: Ninguna.
+   * Salidas: Estado del modulo de registros reiniciado.
+   * Restricciones: Ninguna.
+   */
   void reiniciar() {
     nombresTemporales.clear();
     tiposTemporales.clear();
@@ -49,10 +67,31 @@ public class RegistrosMIPS {
     temporalesProtegidos.clear();
   }
 
+  /**
+   * Nombre: esTemporal
+   * Descripcion: Verifica si un nombre corresponde a un
+   * temporal registrado en el modulo.
+   * Entradas: Nombre del operando.
+   * Salidas: Resultado de la verificacion.
+   * Restricciones: Ninguna.
+   *
+   * @param nombre Nombre del operando.
+   * @return true si el temporal esta registrado.
+   */
   boolean esTemporal(String nombre) {
     return nombresTemporales.contains(nombre);
   }
 
+  /**
+   * Nombre: obtenerTipoTemporal
+   * Descripcion: Busca el tipo de dato asociado a un temporal.
+   * Entradas: Nombre del temporal.
+   * Salidas: Tipo de dato del temporal.
+   * Restricciones: Ninguna.
+   *
+   * @param nombre Nombre del temporal.
+   * @return Tipo del temporal o null si no esta registrado.
+   */
   String obtenerTipoTemporal(String nombre) {
     int posicion = nombresTemporales.indexOf(nombre);
 
@@ -226,6 +265,17 @@ public class RegistrosMIPS {
     );
   }
 
+  /**
+   * Nombre: protegerTemporales
+   * Descripcion: Identifica los temporales utilizados en una
+   * instruccion para evitar que sus registros sean derramados
+   * mientras se genera el codigo MIPS correspondiente.
+   * Entradas: Instruccion del codigo intermedio.
+   * Salidas: Conjunto de temporales protegidos actualizado.
+   * Restricciones: Los temporales deben estar registrados.
+   *
+   * @param instruccion Instruccion del codigo intermedio.
+   */
   void protegerTemporales(String instruccion) {
     temporalesProtegidos.clear();
     instruccion = instruccion.replaceAll(
@@ -243,10 +293,29 @@ public class RegistrosMIPS {
     }
   }
 
+  /**
+   * Nombre: liberarTemporalesProtegidos
+   * Descripcion: Elimina la proteccion de los temporales
+   * utilizados durante la generacion de una instruccion.
+   * Entradas: Ninguna.
+   * Salidas: Conjunto de temporales protegidos vacio.
+   * Restricciones: Debe ejecutarse despues de procesar
+   * la instruccion correspondiente.
+   */
   void liberarTemporalesProtegidos() {
     temporalesProtegidos.clear();
   }
 
+  /**
+   * Nombre: sincronizarTemporales
+   * Descripcion: Almacena en la pila los temporales que
+   * poseen registros asignados y libera dichos registros.
+   * Entradas: Ninguna.
+   * Salidas: Instrucciones de almacenamiento generadas
+   * y estado de los temporales actualizado.
+   * Restricciones: Los temporales deben tener espacio
+   * reservado en la pila.
+   */
   void sincronizarTemporales() {
     for (int indice = 0;
         indice < registrosTemporales.size();

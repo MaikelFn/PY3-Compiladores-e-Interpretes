@@ -8,14 +8,42 @@ public class AritmeticaMIPS {
   private final GeneradorMIPS generador;
   private boolean utilizaPotencia = false;
 
+  /**
+   * Nombre: AritmeticaMIPS
+   * Descripcion: Inicializa el modulo encargado de traducir
+   * operaciones aritmeticas a instrucciones MIPS.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de aritmetica inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public AritmeticaMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }
 
+  /**
+   * Nombre: reiniciar
+   * Descripcion: Restablece el indicador que determina
+   * si se utilizaron operaciones de potencia durante
+   * la generacion del codigo MIPS.
+   * Entradas: Ninguna.
+   * Salidas: Indicador de uso de potencia desactivado.
+   * Restricciones: Ninguna.
+   */
   void reiniciar() {
     utilizaPotencia = false;
   }
 
+  /**
+   * Nombre: generarSubrutinas
+   * Descripcion: Genera la subrutina auxiliar de potencia
+   * cuando se requiere en el codigo MIPS.
+   * Entradas: Ninguna.
+   * Salidas: Instrucciones MIPS de la subrutina de potencia.
+   * Restricciones: Solo genera la subrutina si se utilizo
+   * una operacion de potencia.
+   */
   void generarSubrutinas() {
     if (utilizaPotencia) {
       generarSubrutinaPotencia();

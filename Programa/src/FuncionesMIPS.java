@@ -17,10 +17,29 @@ public class FuncionesMIPS {
   private final List<String> parametrosReales =
       new ArrayList<>();
 
+  /**
+   * Nombre: FuncionesMIPS
+   * Descripcion: Inicializa el modulo encargado de generar
+   * funciones, llamadas, parametros y retornos en MIPS.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de funciones inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public FuncionesMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }
 
+  /**
+   * Nombre: reiniciar
+   * Descripcion: Restablece la funcion actual, el espacio
+   * de pila, el contador de parametros y la lista de
+   * parametros reales.
+   * Entradas: Ninguna.
+   * Salidas: Estado del modulo de funciones reiniciado.
+   * Restricciones: Ninguna.
+   */
   void reiniciar() {
     funcionActual = null;
     espacioPila = 0;
@@ -28,6 +47,17 @@ public class FuncionesMIPS {
     parametrosReales.clear();
   }
 
+  /**
+   * Nombre: obtenerFuncionActual
+   * Descripcion: Obtiene el nombre de la funcion que
+   * se esta traduciendo a codigo MIPS.
+   * Entradas: Ninguna.
+   * Salidas: Nombre de la funcion actual.
+   * Restricciones: Ninguna.
+   *
+   * @return Nombre de la funcion actual o null si no
+   * se esta procesando una funcion.
+   */
   String obtenerFuncionActual() {
     return funcionActual;
   }

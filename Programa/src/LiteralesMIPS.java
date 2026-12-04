@@ -12,10 +12,28 @@ public class LiteralesMIPS {
 
   private final List<String> cadenas = new ArrayList<>();
 
+  /**
+   * Nombre: LiteralesMIPS
+   * Descripcion: Inicializa el modulo encargado de identificar,
+   * cargar y registrar los literales del codigo intermedio.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de literales inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public LiteralesMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }
 
+  /**
+   * Nombre: reiniciar
+   * Descripcion: Limpia la lista de cadenas literales
+   * registradas durante la generacion del codigo MIPS.
+   * Entradas: Ninguna.
+   * Salidas: Lista de cadenas vacia.
+   * Restricciones: Ninguna.
+   */
   void reiniciar() {
     cadenas.clear();
   }

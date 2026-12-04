@@ -7,6 +7,16 @@ public class ControlFlujoMIPS {
 
   private final GeneradorMIPS generador;
 
+  /**
+   * Nombre: ControlFlujoMIPS
+   * Descripcion: Inicializa el modulo encargado de generar
+   * etiquetas, saltos condicionales e incondicionales en MIPS.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de control de flujo inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public ControlFlujoMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }

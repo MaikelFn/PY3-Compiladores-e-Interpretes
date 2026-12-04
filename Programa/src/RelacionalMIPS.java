@@ -8,14 +8,41 @@ public class RelacionalMIPS {
   private final GeneradorMIPS generador;
   private boolean utilizaComparacionFloat = false;
 
+  /**
+   * Nombre: RelacionalMIPS
+   * Descripcion: Inicializa el modulo encargado de traducir
+   * operaciones relacionales a instrucciones MIPS.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de operaciones relacionales inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public RelacionalMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }
 
+  /**
+   * Nombre: reiniciar
+   * Descripcion: Restablece el indicador que determina
+   * si se utilizaron comparaciones entre valores flotantes.
+   * Entradas: Ninguna.
+   * Salidas: Indicador de comparaciones flotantes desactivado.
+   * Restricciones: Ninguna.
+   */
   void reiniciar() {
     utilizaComparacionFloat = false;
   }
 
+  /**
+   * Nombre: generarSubrutinas
+   * Descripcion: Genera las subrutinas auxiliares utilizadas
+   * para realizar comparaciones entre valores flotantes.
+   * Entradas: Ninguna.
+   * Salidas: Instrucciones MIPS de las subrutinas relacionales.
+   * Restricciones: Solo genera las subrutinas si se utilizaron
+   * comparaciones entre valores flotantes.
+   */
   void generarSubrutinas() {
     if (utilizaComparacionFloat) {
       generarSubrutinaComparacionFloat();

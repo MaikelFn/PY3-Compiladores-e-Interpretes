@@ -241,6 +241,17 @@ public class GeneradorMIPS {
     }
   }
 
+  /**
+   * Nombre: generarInstruccionProtegida
+   * Descripcion: Identifica el tipo de instruccion del codigo
+   * intermedio y delega su traduccion al modulo correspondiente.
+   * Entradas: Instruccion del codigo intermedio.
+   * Salidas: Instrucciones MIPS generadas.
+   * Restricciones: Los temporales utilizados deben estar protegidos
+   * antes de procesar la instruccion.
+   *
+   * @param instruccion Instruccion del codigo intermedio.
+   */
   private void generarInstruccionProtegida(String instruccion) {
     if (instruccion.startsWith("temp_")) {
       registros.registrarTemporal(instruccion);
@@ -514,6 +525,17 @@ public class GeneradorMIPS {
     memoria.cargarDireccionVariable(nombre, registro);
   }
 
+  /**
+   * Nombre: obtenerDimensionArreglo
+   * Descripcion: Solicita al modulo de memoria la cantidad
+   * de elementos de un arreglo local o global.
+   * Entradas: Nombre del arreglo.
+   * Salidas: Dimension del arreglo.
+   * Restricciones: El arreglo debe estar registrado.
+   *
+   * @param nombre Nombre del arreglo.
+   * @return Cantidad de elementos del arreglo.
+   */
   int obtenerDimensionArreglo(String nombre) {
     return memoria.obtenerDimensionArreglo(nombre);
   }
@@ -546,10 +568,32 @@ public class GeneradorMIPS {
     memoria.almacenarVariable(nombre, registro);
   }
 
+  /**
+   * Nombre: almacenarTemporal
+   * Descripcion: Delega al modulo de memoria el almacenamiento
+   * del valor de un temporal en su espacio reservado en la pila.
+   * Entradas: Nombre del temporal y registro MIPS.
+   * Salidas: Instruccion de almacenamiento generada.
+   * Restricciones: El temporal debe tener espacio reservado.
+   *
+   * @param nombre Nombre del temporal.
+   * @param registro Registro que contiene el valor.
+   */
   void almacenarTemporal(String nombre, String registro) {
     memoria.almacenarTemporal(nombre, registro);
   }
 
+  /**
+   * Nombre: cargarTemporal
+   * Descripcion: Delega al modulo de memoria la recuperacion
+   * del valor de un temporal almacenado en la pila.
+   * Entradas: Nombre del temporal y registro destino.
+   * Salidas: Instruccion de carga generada.
+   * Restricciones: El temporal debe tener espacio reservado.
+   *
+   * @param nombre Nombre del temporal.
+   * @param registro Registro destino.
+   */
   void cargarTemporal(String nombre, String registro) {
     memoria.cargarTemporal(nombre, registro);
   }

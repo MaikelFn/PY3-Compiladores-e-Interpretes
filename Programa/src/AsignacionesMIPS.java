@@ -7,6 +7,16 @@ public class AsignacionesMIPS {
 
   private final GeneradorMIPS generador;
 
+  /**
+   * Nombre: AsignacionesMIPS
+   * Descripcion: Inicializa el modulo encargado de generar
+   * asignaciones de literales, variables y temporales en MIPS.
+   * Entradas: Instancia del generador MIPS.
+   * Salidas: Modulo de asignaciones inicializado.
+   * Restricciones: El generador no debe ser nulo.
+   *
+   * @param generador Instancia del generador MIPS.
+   */
   public AsignacionesMIPS(GeneradorMIPS generador) {
     this.generador = generador;
   }
