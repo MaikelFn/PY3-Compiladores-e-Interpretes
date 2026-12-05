@@ -422,6 +422,8 @@ public class MemoriaMIPS {
       return;
     }
 
+    generador.emitirComentario("Declaracion de variable global");
+
     switch (tipo) {
       case "int":
       case "bool":
@@ -460,6 +462,10 @@ public class MemoriaMIPS {
     );
 
     int espacio = obtenerDimension(declaracion) * 4;
+
+    generador.emitirComentario(
+        "Declaracion de arreglo global: " + declaracion
+    );
 
     generador.emitir("    .align 2");
     generador.emitir("    " + nombre + ": .space " + espacio);

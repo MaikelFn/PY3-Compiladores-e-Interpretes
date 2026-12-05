@@ -78,6 +78,8 @@ public class FuncionesMIPS {
     funcionActual = instruccion.substring(5)
         .replace(":", "").trim();
 
+    generador.emitirSeccion("FUNCION: " + funcionActual);
+
     espacioPila = generador.calcularEspacioPila(
         funcionActual, codigoIntermedio
     );
@@ -91,6 +93,10 @@ public class FuncionesMIPS {
     } else {
       generador.emitir(funcionActual + ":");
     }
+
+    generador.emitirComentario(
+        "Reserva de pila: " + espacioPila + " bytes"
+    );
 
     generador.emitir("    addiu $sp, $sp, -" + espacioPila);
 
@@ -118,6 +124,10 @@ public class FuncionesMIPS {
 
     int desplazamiento =
         espacioPila + contadorParametros * 4;
+
+    generador.emitirComentario(
+        "Recepcion del parametro: " + nombre
+    );
 
     if ("float".equals(tipo)) {
       generador.emitir(
@@ -158,6 +168,10 @@ public class FuncionesMIPS {
    */
   void generarRetorno(String instruccion) {
     String operando = instruccion.substring(7).trim();
+
+    generador.emitirComentario(
+        "Valor de retorno: " + operando
+    );
 
     String tipo = generador.obtenerTipoOperando(operando);
 
@@ -210,6 +224,8 @@ public class FuncionesMIPS {
    * Restricciones: Los argumentos deben ser temporales.
    */
   private int generarEnvioParametros() {
+    generador.emitirComentario("Envio de parametros reales");
+
     int espacio = reservarEspacioPila(parametrosReales.size());
 
     for (int indice = 0; indice < parametrosReales.size(); indice++) {
@@ -254,6 +270,8 @@ public class FuncionesMIPS {
    * @return Espacio reservado en la pila.
    */
   private int guardarRegistros(List<String> registros) {
+    generador.emitirComentario("Preservacion de registros");
+
     int espacio = reservarEspacioPila(registros.size());
 
     for (int indice = 0; indice < registros.size(); indice++) {
@@ -289,6 +307,8 @@ public class FuncionesMIPS {
   private void restaurarRegistros(
       List<String> registros, int espacio
   ) {
+    generador.emitirComentario("Restauracion de registros");
+
     for (int indice = 0; indice < registros.size(); indice++) {
       String registro = registros.get(indice);
       int desplazamiento = indice * 4;
@@ -332,6 +352,8 @@ public class FuncionesMIPS {
       );
     }
 
+    generador.emitirComentario("Llamada a funcion: " + nombre);
+
     List<String> registrosGuardados =
         generador.obtenerRegistrosOcupados();
 
@@ -374,6 +396,8 @@ public class FuncionesMIPS {
    */
   void generarFinFuncion() {
     generador.emitir("__fin_func_" + funcionActual + ":");
+
+    generador.emitirComentario("Liberacion del marco de pila");
 
     generador.emitir("    lw $ra, "
         + (espacioPila - 4) + "($sp)");

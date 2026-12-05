@@ -67,6 +67,10 @@ public class ArreglosMIPS {
    * Salidas: Direccion calculada en $t9.
    */
   private void generarDireccionElemento(String acceso) {
+    generador.emitirComentario(
+        "Calculo de direccion: " + acceso
+    );
+
     String nombre = obtenerNombreArreglo(acceso);
     String indice = obtenerIndice(acceso);
 
@@ -103,7 +107,11 @@ public class ArreglosMIPS {
       return;
     }
 
+    generador.emitirSeccion(
+        "SUBRUTINA: DIRECCION Y VALIDACION DE ARREGLOS"
+    );
     generador.emitir("");
+
     generador.emitir("__direccionArreglo:");
 
     generador.emitir("    bltz $a1, __error_indice_arreglo");
@@ -141,6 +149,8 @@ public class ArreglosMIPS {
     String registro =
         generador.asignarRegistroTemporal(destino);
 
+    generador.emitirComentario("Lectura de elemento de arreglo");
+
     if ("float".equals(tipo)) {
       generador.emitir(
           "    l.s " + registro + ", 0($t9)"
@@ -165,6 +175,8 @@ public class ArreglosMIPS {
     String tipo = generador.obtenerTipoOperando(nombre);
 
     generarDireccionElemento(destino);
+
+    generador.emitirComentario("Asignacion de elemento de arreglo");
 
     String registro =
         generador.obtenerRegistroOperando(

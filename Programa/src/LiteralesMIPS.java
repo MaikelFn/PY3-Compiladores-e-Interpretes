@@ -106,6 +106,24 @@ public class LiteralesMIPS {
    * @param codigoIntermedio Lista de instrucciones.
    */
   void generarLiteralesCadena(List<String> codigoIntermedio) {
+    boolean tieneCadenas = false;
+
+    for (String instruccion : codigoIntermedio) {
+      int posicionInicio = instruccion.indexOf("\"");
+      int posicionFin = instruccion.lastIndexOf("\"");
+
+      if (posicionInicio != -1 && posicionFin > posicionInicio) {
+        tieneCadenas = true;
+        break;
+      }
+    }
+
+    if (!tieneCadenas) {
+      return;
+    }
+
+    generador.emitirSeccion("LITERALES DE CADENA");
+
     for (String instruccion : codigoIntermedio) {
       int posicionInicio = instruccion.indexOf("\"");
       int posicionFin = instruccion.lastIndexOf("\"");

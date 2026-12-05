@@ -30,6 +30,8 @@ public class ControlFlujoMIPS {
    * @param instruccion Etiqueta del codigo intermedio.
    */
   void generarEtiqueta(String instruccion) {
+    generador.emitir("");
+
     generador.emitir(instruccion);
   }
 

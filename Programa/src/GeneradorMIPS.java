@@ -63,6 +63,34 @@ public class GeneradorMIPS {
   }
 
   /**
+   * Nombre: emitirComentario
+   * Descripcion: Agrega un comentario al codigo MIPS generado.
+   * Entradas: Texto del comentario.
+   * Salidas: Comentario almacenado en la lista de codigo MIPS.
+   *
+   * @param comentario Texto del comentario.
+   */
+  public void emitirComentario(String comentario) {
+    emitir("");
+    emitir("    # " + comentario);
+  }
+
+  /**
+   * Nombre: emitirSeccion
+   * Descripcion: Agrega un encabezado de seccion al codigo MIPS.
+   * Entradas: Nombre de la seccion.
+   * Salidas: Encabezado almacenado en la lista de codigo MIPS.
+   *
+   * @param nombre Nombre de la seccion.
+   */
+  public void emitirSeccion(String nombre) {
+    emitir("");
+    emitir("# ========================================");
+    emitir("# " + nombre);
+    emitir("# ========================================");
+  }
+
+  /**
    * Nombre: leerCodigoIntermedio
    * Descripcion: Lee las instrucciones del archivo de codigo intermedio.
    * Salidas: Instrucciones almacenadas en memoria.
@@ -121,6 +149,8 @@ public class GeneradorMIPS {
    * Salidas: Seccion de datos del codigo MIPS.
    */
   private void generarSeccionData() {
+    emitirSeccion("SEGMENTO DE DATOS");
+
     codigoMIPS.add(".data");
 
     for (String instruccion : codigoIntermedio) {
@@ -147,7 +177,8 @@ public class GeneradorMIPS {
    * Salidas: Seccion de instrucciones del codigo MIPS.
    */
   private void generarSeccionText() {
-    codigoMIPS.add("");
+    emitirSeccion("SEGMENTO DE INSTRUCCIONES");
+
     codigoMIPS.add(".text");
     codigoMIPS.add(".globl main");
 
@@ -193,7 +224,33 @@ public class GeneradorMIPS {
    * a la primera funcion.
    */
   private void generarInicializacionGlobal() {
+    boolean tieneInicializacion = false;
+
+    for (String instruccion : codigoIntermedio) {
+      instruccion = instruccion.trim();
+
+      if (instruccion.startsWith("func ")) {
+        break;
+      }
+
+      if (instruccion.isEmpty()
+          || instruccion.startsWith("data_")
+          || instruccion.startsWith("temp_")
+          || instruccion.startsWith("param_")) {
+        continue;
+      }
+
+      tieneInicializacion = true;
+      break;
+    }
+
+    if (!tieneInicializacion) {
+      return;
+    }
+
     inicializandoGlobales = true;
+
+    emitirSeccion("INICIALIZACION DE VARIABLES GLOBALES");
 
     for (int indice = 0; indice < codigoIntermedio.size(); indice++) {
       String instruccion = codigoIntermedio.get(indice).trim();

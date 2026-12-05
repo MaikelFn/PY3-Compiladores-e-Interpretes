@@ -110,7 +110,9 @@ public class AritmeticaMIPS {
    * Restricciones: El exponente debe ser mayor que cero.
    */
   private void generarSubrutinaPotencia() {
+    generador.emitirSeccion("SUBRUTINA: POTENCIA ENTERA");
     generador.emitir("");
+
     generador.emitir("__potencia:");
 
     generador.emitir("    blez $a1, __potencia_error");
@@ -152,6 +154,11 @@ public class AritmeticaMIPS {
       String operador,
       String operando2
   ) {
+    generador.emitirComentario(
+        "Aritmetica: " + destino + " = "
+        + operando1 + " " + operador + " " + operando2
+    );
+
     String registro1 = generador.obtenerRegistroOperando(
         operando1, "$t8", "$f20"
     );

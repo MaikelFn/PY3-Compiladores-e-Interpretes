@@ -32,6 +32,10 @@ public class AsignacionesMIPS {
    * @param literal Valor que se desea asignar.
    */
   void generarAsignacionLiteral(String temporal, String literal) {
+    generador.emitirComentario(
+        "Asignacion de literal: " + temporal + " = " + literal
+    );
+
     String registro = generador.asignarRegistroTemporal(temporal);
 
     generador.cargarLiteral(literal, registro);
@@ -48,6 +52,10 @@ public class AsignacionesMIPS {
    * @param origen Nombre del operando origen.
    */
   void generarAsignacionVariable(String destino, String origen) {
+    generador.emitirComentario(
+        "Almacenamiento en variable: " + destino + " = " + origen
+    );
+
     String registro = generador.obtenerRegistroOperando(
         origen, "$t8", "$f20"
     );
@@ -66,6 +74,10 @@ public class AsignacionesMIPS {
    * @param origen Nombre de la variable origen.
    */
   void generarAsignacionDesdeVariable(String temporal, String origen) {
+    generador.emitirComentario(
+        "Carga de variable: " + temporal + " = " + origen
+    );
+
     String registro = generador.asignarRegistroTemporal(temporal);
 
     generador.cargarVariable(origen, registro);

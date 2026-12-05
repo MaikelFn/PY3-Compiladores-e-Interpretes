@@ -35,6 +35,11 @@ public class LogicaMIPS {
       String operador,
       String operando2
   ) {
+    generador.emitirComentario(
+        "Logica: " + destino + " = "
+        + operando1 + " " + operador + " " + operando2
+    );
+
     String registro1 = generador.obtenerRegistroOperando(
         operando1, "$t8", "$f20"
     );
@@ -79,6 +84,8 @@ public class LogicaMIPS {
       String destino,
       String operando
   ) {
+    generador.emitirComentario("Negacion logica");
+
     String registro = generador.obtenerRegistroOperando(
         operando, "$t8", "$f20"
     );

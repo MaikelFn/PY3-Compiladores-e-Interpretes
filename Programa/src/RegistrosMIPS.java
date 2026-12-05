@@ -148,6 +148,10 @@ public class RegistrosMIPS {
           String registroAuxiliar = tipo.equals("float")
               ? registroFloat : registroEntero;
 
+          generador.emitirComentario(
+              "Recuperacion de temporal: " + operando
+          );
+
           generador.cargarTemporal(operando, registroAuxiliar);
           return registroAuxiliar;
         }
@@ -248,6 +252,11 @@ public class RegistrosMIPS {
           continue;
         }
 
+        generador.emitirComentario(
+            "Spilling de temporal: "
+            + nombresTemporales.get(indice)
+        );
+
         generador.almacenarTemporal(
             nombresTemporales.get(indice), candidato
         );
@@ -324,6 +333,11 @@ public class RegistrosMIPS {
       String registro = registrosTemporales.get(indice);
 
       if (registro != null) {
+        generador.emitirComentario(
+            "Spilling de temporal: "
+            + nombresTemporales.get(indice)
+        );
+
         generador.almacenarTemporal(
             nombresTemporales.get(indice), registro
         );

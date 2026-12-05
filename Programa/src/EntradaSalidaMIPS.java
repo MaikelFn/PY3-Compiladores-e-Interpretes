@@ -54,6 +54,8 @@ public class EntradaSalidaMIPS {
    * @param instruccion Instruccion write del codigo intermedio.
    */
   void generarWrite(String instruccion) {
+    generador.emitirComentario("Escritura");
+
     String operando = instruccion.substring(6).trim();
 
     String tipo = generador.obtenerTipoOperando(operando);
@@ -117,6 +119,8 @@ public class EntradaSalidaMIPS {
    * @param instruccion Instruccion read del codigo intermedio.
    */
   void generarRead(String instruccion) {
+    generador.emitirComentario("Lectura");
+
     String temporal = instruccion.substring(5).trim();
 
     String tipo = generador.obtenerTipoOperando(temporal);
@@ -162,7 +166,9 @@ public class EntradaSalidaMIPS {
       return;
     }
 
+    generador.emitirSeccion("SUBRUTINA: IMPRESION DE BOOLEANOS");
     generador.emitir("");
+
     generador.emitir("__imprimirBool:");
 
     generador.emitir("    beq $a0, $zero, __imprimirBool_falso");

@@ -64,6 +64,11 @@ public class RelacionalMIPS {
       String operador,
       String operando2
   ) {
+    generador.emitirComentario(
+        "Relacional: " + destino + " = "
+        + operando1 + " " + operador + " " + operando2
+    );
+
     String registro1 = generador.obtenerRegistroOperando(
         operando1, "$t8", "$f20"
     );
@@ -190,7 +195,9 @@ public class RelacionalMIPS {
    * Salidas: Resultado booleano en $v0.
    */
   private void generarSubrutinaComparacionFloat() {
-    generador.emitir("");
+    generador.emitirSeccion("SUBRUTINAS DE COMPARACION FLOAT");
+
+    generador.emitirComentario("Comparacion menor que");
     generador.emitir("__compararFloat:");
 
     generador.emitir("    li $v0, 0");
@@ -203,7 +210,7 @@ public class RelacionalMIPS {
     generador.emitir("    jr $ra");
     generador.emitir("    nop");
 
-    generador.emitir("");
+    generador.emitirComentario("Comparacion menor o igual");
     generador.emitir("__compararFloatIgual:");
 
     generador.emitir("    li $v0, 0");
@@ -216,7 +223,7 @@ public class RelacionalMIPS {
     generador.emitir("    jr $ra");
     generador.emitir("    nop");
 
-    generador.emitir("");
+    generador.emitirComentario("Comparacion de igualdad");
     generador.emitir("__igualdadFloat:");
 
     generador.emitir("    li $v0, 0");
@@ -229,7 +236,7 @@ public class RelacionalMIPS {
     generador.emitir("    jr $ra");
     generador.emitir("    nop");
 
-    generador.emitir("");
+    generador.emitirComentario("Comparacion de diferencia");
     generador.emitir("__diferenciaFloat:");
 
     generador.emitir("    li $v0, 0");
